@@ -11,6 +11,7 @@
 
 - [当前详细方案](spec/current-plan.md)：生产三锚、生产并行双锚、候选边界与完整持仓规则。
 - [当前流程图](diagrams/current-plan-20261003/current-workflow.html)：已按源码核对的每日运行、数据降级与研究停止流程。
+- [交互式原理与名词学习手册](diagrams/resonance-learning-guide.html)：单文件自包含交互沙盘，含五分钟微结构曲线、动态半衰期衰减、滞回风控推演与权威术语词典。
 
 ## spec/ 冻结规格（产物层——两过程的唯一接口）
 
@@ -34,6 +35,10 @@
 
 ## research/ 寻优研究（历史过程——写侧）
 
+- [t0-micro-regime-gate.md](research/t0-micro-regime-gate.md) — 2026-12-28 融合日内回转微结构与大势情绪门控实验：五分钟微结构质量乘子重排在样本内与 2026 四季度样本外同向改善（列为头号升级候选），慢轨连续敞口保留影子风险预警定位，离散换仓门控与四象限硬置后判为有害并登记负结论。
+- [regime-detection-closeout.md](research/regime-detection-closeout.md) — 2026-10-12 市场状态识别（纯宽基 5 日波动率隐马尔可夫模型与变化点检测）收口：四项结构判据失败且极高波态实为反弹窗，方向停止（预注册设计见 [regime-detection-plan.md](research/regime-detection-plan.md)）。
+- [amount-gate.md](research/amount-gate.md) — 2026-10-10 锚成交额分位开仓闸门验证：两族三方案在主窗全部有害，量能维度对开仓闸门关闭。
+- [minute-window-sweep.md](research/minute-window-sweep.md) — 2026-10-07 分钟重排跨日长度复验：48 至 192 根五分钟序列在现行三锚开盘栈上全部有害，维持 24 根不变。
 - [exposure-roadmap.md](research/exposure-roadmap.md) — 下一轮开仓、空仓与仓位恢复方向：既有负结论、机制差异、账户前置要求和待冻结判据；阶段一归因已执行，阶段二未开跑。
 - [exposure-attribution-plan.md](research/exposure-attribution-plan.md) — 2026-10-04风险暴露环节归因阶段一：只读双锚连续账单，定位入场来源与退出原因中的亏损集中环节；不产生采纳结论。
 - [exposure-danger-diagnostic-plan.md](research/exposure-danger-diagnostic-plan.md) — 2026-10-04阶段二A危险状态诊断：只用信号日及以前的日线状态解释排名换仓后的不利退出差异；九个特征均未通过，危险期参与控制停止。
@@ -92,6 +97,7 @@
 
 ## diagrams/ 图示
 
+- [resonance-learning-guide.html](diagrams/resonance-learning-guide.html)：2026-12-28 归档的单文件自包含原理、实证沙盘与领域名词学习手册（无外网依赖）。
 - 当前流程以本页新图为准；以下五张为历史架构记录，含旧执行口径，不能替代当前方案。
 - 五张历史交互式 HTML：系统架构 / OOS 每日运行流程 / 信号生命周期时序 /
   数据流 / 持仓状态机（`src/` 为 JSON 规格，archify 生成，站点图库同步展示）。

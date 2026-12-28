@@ -47,6 +47,8 @@ const CATALOG = [
   {
     group: '探索记录', desc: '完整实验闭环存档',
     docs: [
+      { file: 'research/t0-micro-regime-gate.md', title: '日内微结构与大势门控优化', badge: '候选',
+        desc: '五分钟微结构质量乘子重排与跨仓慢轨情绪门控预注册回测及事后消融' },
       { file: 'research/moneyflow-gate-plan.md', title: '资金流闸门探索', badge: '收官',
         desc: 'high_frequency 资金指标 × 共振：预注册 → 四轮实验 → 全线终局' },
       { file: 'research/qlib-validation-plan.md', title: 'qlib 复算验证方案', badge: '待开跑',
@@ -71,6 +73,7 @@ const CATALOG = [
 
 // 交互图登记（图库页；文件名 → [标题, 说明]）
 const DIAGRAMS = {
+  'resonance-learning-guide.html': ['原理与名词交互学习手册', '五分钟微结构曲线、动态半衰期衰减、信息熵滞回沙盘与权威名词词典'],
   'architecture.html': ['系统架构', '指数锚共振策略的整体架构：数据层 → 信号层 → 执行层 → 发布层'],
   'oos-daily-workflow.html': ['OOS 每日运行流程', '无人值守 runner 的三道数据闸门与 15:05 盘中硬闸'],
   'signal-lifecycle-sequence.html': ['信号生命周期时序', 'T 日信号计算 → T+1 收盘成交 → 持仓检查的完整时序'],

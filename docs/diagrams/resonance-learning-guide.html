@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>概念指数上涨共振策略 · 原理与名词交互学习手册</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --sub: #f1f5f9;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --card: #111827;
+        --sub: #1e293b;
+        --border: #334155;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-fg: #ffffff;
+        --success: #10b981;
+        --warning: #f59e0b;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--sub);
+      border: 1px solid var(--border);
+    }
+    .container { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .sub-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .divider-b { border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+    .divider-t { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+    .tag { display: inline-block; font-family: var(--mono); font-size: 12px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border); color: var(--primary); }
+    h1 { font-size: 20px; margin: 6px 0 0; font-weight: 650; }
+    h2 { font-size: 17px; margin: 0; font-weight: 650; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+    .btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+    .pill { border-radius: 999px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+    .hidden { display: none !important; }
+    label.ctrl { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    select, input[type="text"] {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 12px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .stat-val { font-family: var(--mono); font-size: 15px; font-weight: 650; margin-top: 2px; }
+    .step-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .step-card.highlight { border-color: var(--primary); }
+    .step-no { font-family: var(--mono); font-size: 12px; font-weight: 650; color: var(--primary); }
+    .step-title { font-size: 14px; font-weight: 600; margin: 4px 0 6px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: var(--mono); }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; }
+    td.num, th.num { text-align: right; }
+    td.note { font-family: var(--sans); white-space: normal; min-width: 210px; color: var(--muted); }
+    tr.hi { background: var(--sub); font-weight: 600; }
+    .pos { color: var(--success); }
+    .term-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .term-title { font-weight: 650; font-size: 14px; }
+    .term-avoid { font-size: 12px; color: var(--primary); border-top: 1px solid var(--border); padding-top: 6px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- ==================== 首屏：一句核心结论 + 一张关键可调交互图 ==================== -->
+    <section class="card">
+      <div class="row-between divider-b">
+        <div>
+          <span class="tag">6.resonance · 交互式原理实验室</span>
+          <h1>指数—概念上涨共振与日内回转（T0）微结构优化沙盘</h1>
+        </div>
+        <div class="tabs" role="tablist">
+          <button id="tab-sim-micro" class="btn active" onclick="switchSim('micro')">① 五分钟微结构实证曲线</button>
+          <button id="tab-sim-res" class="btn" onclick="switchSim('res')">② 上涨共振与半衰期衰减</button>
+          <button id="tab-sim-hys" class="btn" onclick="switchSim('hys')">③ 信息熵折扣与快降慢升滞回</button>
+        </div>
+      </div>
+
+      <div id="hero-conclusion" class="sub-box" style="margin-bottom: 14px; font-size: 13px;"></div>
+
+      <div id="ctrl-micro" class="grid-3">
+        <label class="ctrl">
+          <span class="row-between"><span class="muted">基准轨切换</span><span id="lbl-micro-track" style="font-family:var(--mono)">D2 双锚研究基线</span></span>
+          <select id="sel-micro-track" onchange="renderSim()">
+            <option value="D2">D2 双锚动选（深证成指 + 中证1000）</option>
+            <option value="D3">D3 三锚动选（深证成指 + 国证2000 + 科创50）</option>
+          </select>
+        </label>
+        <label class="ctrl">
+          <span class="row-between"><span class="muted">单边成本压力（bp）</span><span id="lbl-micro-cost" style="font-family:var(--mono)">10 bp</span></span>
+          <select id="sel-micro-cost" onchange="renderSim()">
+            <option value="0">0 bp（零摩擦对照）</option>
+            <option value="10" selected>10 bp（主决策口径）</option>
+            <option value="30">30 bp（高压摩擦口径）</option>
+          </select>
+        </label>
+        <label class="ctrl">
+          <span class="row-between"><span class="muted">毒流折扣权重 <code>alpha_micro</code></span><span id="lbl-micro-alpha" style="font-family:var(--mono);color:var(--primary)">0.35 (中心档)</span></span>
+          <input id="rng-micro-alpha" type="range" min="0" max="5" step="1" value="3" oninput="renderSim()" />
+        </label>
+      </div>
+
+      <div id="ctrl-res" class="grid-3 hidden">
+        <label class="ctrl">
+          <span class="row-between"><span class="muted">领先指数近 10 日路径最大回撤</span><span id="lbl-res-dd" style="font-family:var(--mono);color:var(--primary)">1.6% → 半衰期 5 日</span></span>
+          <input id="rng-res-dd" type="range" min="0.5" max="6.5" step="0.1" value="1.6" oninput="renderSim()" />
+        </label>
+        <label class="ctrl">
+          <span class="row-between"><span class="muted">概念加权同步率（<code>sync</code>）</span><span id="lbl-res-sync" style="font-family:var(--mono)">0.80</span></span>
+          <input id="rng-res-sync" type="range" min="0.10" max="1.00" step="0.05" value="0.80" oninput="renderSim()" />
+        </label>
+        <label class="ctrl">
+          <span class="row-between"><span class="muted">正收益加权捕获率（<code>capture</code>）</span><span id="lbl-res-cap" style="font-family:var(--mono)">1.35</span></span>
+          <input id="rng-res-cap" type="range" min="0.20" max="2.60" step="0.05" value="1.35" oninput="renderSim()" />
+        </label>
+      </div>
+
+      <div id="ctrl-hys" class="grid-3 hidden">
+        <label class="ctrl">
+          <span class="row-between"><span class="muted">信息熵折扣系数 <code>gamma</code></span><span id="lbl-hys-gamma" style="font-family:var(--mono);color:var(--primary)">0.25</span></span>
+          <input id="rng-hys-gamma" type="range" min="0.00" max="0.60" step="0.05" value="0.25" oninput="renderSim()" />
+        </label>
+        <label class="ctrl">
+          <span class="row-between"><span class="muted">快降响应系数 <code>tau_down</code></span><span id="lbl-hys-down" style="font-family:var(--mono)">0.75</span></span>
+          <input id="rng-hys-down" type="range" min="0.25" max="1.00" step="0.05" value="0.75" oninput="renderSim()" />
+        </label>
+        <label class="ctrl">
+          <span class="row-between"><span class="muted">企稳确认天数 <code>confirm_days_up</code></span><span id="lbl-hys-conf" style="font-family:var(--mono)">2 日</span></span>
+          <input id="rng-hys-conf" type="range" min="1" max="4" step="1" value="2" oninput="renderSim()" />
+        </label>
+      </div>
+
+      <div id="sim-chart-box" class="table-wrap" style="margin-top: 12px;"></div>
+      <div id="sim-readout" class="grid-4 divider-t"></div>
+    </section>
+
+    <!-- ==================== 模块一：V4.4 策略全链路原理 ==================== -->
+    <section>
+      <div style="margin-bottom: 12px;">
+        <h2>一、策略全链路核心原理（从信号日 T 收盘到下一交易日 T+1 开盘）</h2>
+        <div class="muted">现行生产主轨为 V4.4 次日开盘执行的三锚动选（<code>D3</code>），与双锚研究主基线（<code>D2</code>）共用同一稳定引擎。</div>
+      </div>
+
+      <div class="grid-5">
+        <div class="step-card">
+          <div class="step-no">步骤 1 · 选锚与闸门</div>
+          <div class="step-title">动选锚 + 3 日正收益闸门</div>
+          <div class="muted">信号日 <code>T</code> 收盘比较池内宽基近 10 日复合收益，最高者为当日领先指数（本方案中同为当日锚）。若近 3 日复合收益 ≤ 0，闸门关闭，当日候选榜为空。</div>
+        </div>
+        <div class="step-card">
+          <div class="step-no">步骤 2 · 日线共振初选</div>
+          <div class="step-title">动态半衰期上涨共振前五名</div>
+          <div class="muted">按领先指数自身近 10 日最大回撤定档半衰期（≤2% 用 5 日，≤4% 用 3 日，&gt;4% 用 2 日）。对近 3 日收益为正的概念计算 <code>同步率 × √截断捕获率</code>，取前 5 名。</div>
+        </div>
+        <div class="step-card highlight">
+          <div class="step-no">步骤 3 · 尾盘五分钟层 ★</div>
+          <div class="step-title">24 根重排 + T0 微结构乘子</div>
+          <div class="muted">原策略用尾盘 24 根五分钟收盘同涨重排。本轮头号升级候选 <code>B1_MICRO</code> 叠加帕金森极值波动安全垫与尾盘诱多回落毒流折扣，过滤单边冲高跳水概念。</div>
+        </div>
+        <div class="step-card">
+          <div class="step-no">步骤 4 · 持仓状态机</div>
+          <div class="step-title">单一持仓 + 最短持有 + 止损</div>
+          <div class="muted">账户最多持有一只概念指数。每日先查相对入场收盘价的 5% 止损（止损后冷静 1 日）；未止损且满 <code>min_hold=3</code> 日后，仍在最终前 3 名则续持，跌出则换第 1 名。</div>
+        </div>
+        <div class="step-card">
+          <div class="step-no">步骤 5 · 次日成交与影子层</div>
+          <div class="step-title">T+1 开盘执行 + 慢轨影子监控</div>
+          <div class="muted">滞后指令于 <code>T+1</code> 开盘价成交，换仓扣双边成本。跨仓大势情绪慢轨（<code>CJM / SJM</code> + 滞回）以影子模式纸面验证并行监控退潮风险，不篡改生产冻结指令。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模块二：实证回测与消融对比看板 ==================== -->
+    <section class="card">
+      <div class="row-between divider-b">
+        <div>
+          <h2>二、T0 微结构与大势慢轨门控实证及消融结果</h2>
+          <div class="muted">概念指数不可直接交易，基点（<code>bp</code>，1 个基点=0.01%）成本为统一压力假设，存活目录存在幸存者偏差，样本内数字均按上界解读。</div>
+        </div>
+        <div class="tabs">
+          <button id="btn-tbl-mwin" class="btn active" onclick="switchResultTable('MWIN')">样本内分钟子窗 MWIN</button>
+          <button id="btn-tbl-abl" class="btn" onclick="switchResultTable('ABL')">微结构双因子事后消融</button>
+          <button id="btn-tbl-oos" class="btn" onclick="switchResultTable('OOS')">2026Q4 独立样本外影子窗</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>轨道</th>
+              <th>实验方案</th>
+              <th class="num">总收益</th>
+              <th class="num">最大回撤</th>
+              <th class="num">配对收益差</th>
+              <th class="num">配对回撤改善</th>
+              <th class="num">平均敞口 / 胜负月</th>
+              <th>机制结论与裁决</th>
+            </tr>
+          </thead>
+          <tbody id="result-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 模块三：权威领域名词与七定律交互词典 ==================== -->
+    <section class="card">
+      <div class="row-between" style="margin-bottom: 12px;">
+        <div>
+          <h2>三、项目核心名词、易混词辨析与实验七定律词典</h2>
+          <div class="muted">严格对齐本仓 <code>CONTEXT.md</code> 与 <code>experiment-playbook.md</code>，支持分类筛选与实时检索。</div>
+        </div>
+        <input id="term-search" type="text" style="width: 270px; max-width: 100%;" oninput="renderGlossary()" placeholder="搜索名词、公式或定律（如：半衰期、CJM、L1、毒流）..." />
+      </div>
+      <div class="tabs" style="margin-bottom: 14px;">
+        <button onclick="setCat('ALL')" data-cat="ALL" class="btn pill cat-btn active">全部条目</button>
+        <button onclick="setCat('标的与轨道')" data-cat="标的与轨道" class="btn pill cat-btn">标的与轨道</button>
+        <button onclick="setCat('信号与执行')" data-cat="信号与执行" class="btn pill cat-btn">信号与执行</button>
+        <button onclick="setCat('T0微结构与情绪门控')" data-cat="T0微结构与情绪门控" class="btn pill cat-btn">T0微结构与情绪门控</button>
+        <button onclick="setCat('验证纪律与七定律')" data-cat="验证纪律与七定律" class="btn pill cat-btn">验证纪律与七定律</button>
+      </div>
+      <div id="glossary-grid" class="grid-2"></div>
+    </section>
+
+  </div>
+
+  <script>
+    const MICRO_CURVES = {
+      D2: {
+        0:  { alphas: [0, 0.05, 0.20, 0.35, 0.50, 1.00], labels: ['0 (原基准)', '0.05 (左探针)', '0.20', '0.35 (中心档)', '0.50', '1.00 (右探针)'], ret: [56.57, 113.63, 109.11, 83.93, 93.65, 96.06], dd: [-16.58, -15.34, -15.34, -15.34, -12.50, -11.33], wr: [66.67, 67.57, 67.57, 69.23, 69.23, 71.79] },
+        10: { alphas: [0, 0.05, 0.20, 0.35, 0.50, 1.00], labels: ['0 (原基准)', '0.05 (左探针)', '0.20', '0.35 (中心档)', '0.50', '1.00 (右探针)'], ret: [44.96, 98.58, 94.38, 70.29, 79.29, 81.16], dd: [-17.98, -15.76, -15.76, -15.76, -13.71, -11.86], wr: [64.10, 67.57, 67.57, 69.23, 69.23, 71.79] },
+        30: { alphas: [0, 0.05, 0.20, 0.35, 0.50, 1.00], labels: ['0 (原基准)', '0.05 (左探针)', '0.20', '0.35 (中心档)', '0.50', '1.00 (右探针)'], ret: [24.23, 71.55, 67.93, 45.94, 53.65, 54.64], dd: [-20.73, -16.60, -16.60, -16.60, -16.10, -12.91], wr: [58.97, 64.86, 64.86, 61.54, 61.54, 61.54] }
+      },
+      D3: {
+        0:  { alphas: [0, 0.05, 0.20, 0.35, 0.50, 1.00], labels: ['0 (原基准)', '0.05 (左探针)', '0.20', '0.35 (中心档)', '0.50', '1.00 (右探针)'], ret: [100.22, 109.01, 110.48, 115.58, 94.50, 78.43], dd: [-12.40, -14.15, -10.71, -14.15, -12.89, -13.17], wr: [69.23, 68.42, 71.79, 71.79, 67.50, 70.00] },
+        10: { alphas: [0, 0.05, 0.20, 0.35, 0.50, 1.00], labels: ['0 (原基准)', '0.05 (左探针)', '0.20', '0.35 (中心档)', '0.50', '1.00 (右探针)'], ret: [85.38, 93.90, 94.87, 99.59, 79.72, 64.54], dd: [-12.82, -14.67, -12.00, -14.67, -13.41, -13.98], wr: [66.67, 65.79, 69.23, 69.23, 65.00, 67.50] },
+        30: { alphas: [0, 0.05, 0.20, 0.35, 0.50, 1.00], labels: ['0 (原基准)', '0.05 (左探针)', '0.20', '0.35 (中心档)', '0.50', '1.00 (右探针)'], ret: [58.87, 66.84, 67.01, 71.05, 53.41, 39.88], dd: [-15.57, -15.69, -14.77, -15.69, -14.44, -17.36], wr: [58.97, 63.16, 66.67, 64.10, 60.00, 57.50] }
+      }
+    };
+
+    const RESULT_TABLES = {
+      MWIN: [
+        { tr: 'D2 双锚', name: 'BASE (原冻结基准)', ret: '+44.96%', dd: '-17.98%', dret: '0.00pp', ddd: '0.00pp', exp: '65.15%', note: '研究主基线参照' },
+        { tr: 'D2 双锚', name: 'B1_MICRO_035 (五分钟微结构中心)', ret: '+70.29%', dd: '-15.76%', dret: '+25.33pp', ddd: '+2.22pp', exp: '66.39%', note: '5/5相位胜出，全5档连贯过线（头号升级候选）', hi: true },
+        { tr: 'D2 双锚', name: 'B2_QUAD (四象限二值硬置后)', ret: '+42.47%', dd: '-18.13%', dret: '-2.48pp', ddd: '-0.15pp', exp: '65.15%', note: '硬切分劣于连续质量乘子（否决）' },
+        { tr: 'D2 双锚', name: 'A1_CONT (慢轨连续敞口缩放)', ret: '+18.95%', dd: '-8.92%', dret: '-26.01pp', ddd: '+9.06pp', exp: '31.58%', note: '输同敞口固定对照 (+21.39%)，仅留影子观察' },
+        { tr: 'D2 双锚', name: 'A2_GATE_035 (慢轨离散换仓门控)', ret: '+27.75%', dd: '-14.19%', dret: '-17.21pp', ddd: '+3.79pp', exp: '50.63%', note: '与既有闸门发生 L1 功能挤占（否决）' },
+        { tr: 'D3 三锚', name: 'BASE (原冻结基准)', ret: '+85.38%', dd: '-12.82%', dret: '0.00pp', ddd: '0.00pp', exp: '72.08%', note: '精确复现 V4.4 校验锚 (+85.38%)' },
+        { tr: 'D3 三锚', name: 'B1_MICRO_020 (微结构温和邻域)', ret: '+94.87%', dd: '-12.00%', dret: '+9.50pp', ddd: '+0.83pp', exp: '71.67%', note: '5/5相位胜出，卡玛比率升至 8.28', hi: true },
+        { tr: 'D3 三锚', name: 'B1_MICRO_035 (五分钟微结构中心)', ret: '+99.59%', dd: '-14.67%', dret: '+14.22pp', ddd: '-1.84pp', exp: '72.08%', note: '5/5相位胜出，收益最高但回撤略超 -1pp 线', hi: true },
+        { tr: 'D3 三锚', name: 'A1_CONT (慢轨连续敞口缩放)', ret: '+21.87%', dd: '-7.07%', dret: '-63.51pp', ddd: '+5.75pp', exp: '34.39%', note: '主升期踏空，输同敞口对照 (+36.25%)' },
+        { tr: 'D3 三锚', name: 'A2_GATE_035 (慢轨离散换仓门控)', ret: '+30.91%', dd: '-12.82%', dret: '-54.46pp', ddd: '+0.00pp', exp: '57.98%', note: '0/5相位为正，判 HARMFUL（否决）' }
+      ],
+      ABL: [
+        { tr: 'D3 三锚', name: 'PAD_ONLY (仅帕金森安全垫)', ret: '+82.54%', dd: '-14.19%', dret: '-2.83pp', ddd: '-1.37pp', exp: '3+ / 1-', note: '高弹性池自身振幅充足，安全垫无独立正贡献' },
+        { tr: 'D3 三锚', name: 'TOX_ONLY_020 (仅毒流折扣 0.20)', ret: '+100.96%', dd: '-13.04%', dret: '+15.58pp', ddd: '-0.22pp', exp: '6+ / 3-', note: '单因子更纯粹，5/5相位胜出且样本外 +0.47pp', hi: true },
+        { tr: 'D3 三锚', name: 'TOX_ONLY_035 (仅毒流折扣 0.35)', ret: '+113.78%', dd: '-14.67%', dret: '+28.40pp', ddd: '-1.84pp', exp: '5+ / 6-', note: '单因子收益最高，证实毒流项是跨轨核心驱动', hi: true },
+        { tr: 'D2 双锚', name: 'PAD_ONLY (仅帕金森安全垫)', ret: '+59.32%', dd: '-17.98%', dret: '+14.36pp', ddd: '+0.00pp', exp: '4+ / 1-', note: '双锚池内安全垫独立有效，过滤低振幅磨损' },
+        { tr: 'D2 双锚', name: 'TOX_ONLY_020 (仅毒流折扣 0.20)', ret: '+76.60%', dd: '-15.76%', dret: '+31.64pp', ddd: '+2.22pp', exp: '6+ / 3-', note: '5/5相位胜出，贡献全部样本外 +2.05pp 超额', hi: true },
+        { tr: 'D2 双锚', name: 'B1_MICRO_020 (双项组合 0.20)', ret: '+94.38%', dd: '-15.76%', dret: '+49.42pp', ddd: '+2.22pp', exp: '8+ / 2-', note: '双因子协同最优，最大单月贡献仅占 39.2%', hi: true }
+      ],
+      OOS: [
+        { tr: 'D3 三锚', name: 'BASE (生产主轨官方账本)', ret: '-14.84%', dd: '-21.39%', dret: '0.00pp', ddd: '0.00pp', exp: '47.46%', note: '2026-09-29 至 2026-12-25 震荡退潮期基线' },
+        { tr: 'D3 三锚', name: 'B1_MICRO_035 (五分钟微结构中心)', ret: '-14.37%', dd: '-20.95%', dret: '+0.47pp', ddd: '+0.44pp', exp: '47.46%', note: '11-05至11-10将国家大基金持股换为光刻机', hi: true },
+        { tr: 'D3 三锚', name: 'A1_CONT (慢轨连续敞口影子)', ret: '-5.37%', dd: '-9.28%', dret: '+9.47pp', ddd: '+12.11pp', exp: '19.41%', note: '规避踏空比 1.68 (>1.50)，跑赢同敞口固定对照', hi: true },
+        { tr: 'D3 三锚', name: 'AB_A1_B1_035 (双层正交组合)', ret: '-5.22%', dd: '-9.04%', dret: '+9.62pp', ddd: '+12.36pp', exp: '19.41%', note: '退潮期保护最强，适合作为影子风险看板', hi: true },
+        { tr: 'D2 双锚', name: 'BASE (并行纸面轨官方账本)', ret: '-18.74%', dd: '-21.58%', dret: '0.00pp', ddd: '0.00pp', exp: '52.54%', note: '2026-09-29 至 2026-12-25 官方并行纸面基线' },
+        { tr: 'D2 双锚', name: 'B1_MICRO_035 (五分钟微结构中心)', ret: '-16.69%', dd: '-19.59%', dret: '+2.05pp', ddd: '+1.99pp', exp: '52.54%', note: '3段持仓换入光刻机、英伟达概念与数字货币', hi: true },
+        { tr: 'D2 双锚', name: 'A1_CONT (慢轨连续敞口影子)', ret: '-7.75%', dd: '-9.80%', dret: '+11.00pp', ddd: '+11.78pp', exp: '22.02%', note: '规避踏空比 1.90 (>1.50)，跑赢同敞口固定对照', hi: true },
+        { tr: 'D2 双锚', name: 'AB_A1_B1_035 (双层正交组合)', ret: '-6.88%', dd: '-8.86%', dret: '+11.86pp', ddd: '+12.72pp', exp: '22.02%', note: '双层协同将回撤压至 -8.86%', hi: true }
+      ]
+    };
+
+    const GLOSSARY = [
+      { cat: '标的与轨道', term: '锚（Anchor）与领先指数（Leader）', desc: '锚是计算概念上涨共振所参照的指数；领先指数是当日池内近 10 日复合动量最强、承载 3 日正收益闸门与半衰期回撤定档的指数。在现行动选锚方案中当日领先指数同时充当锚，但两者概念不可混同（例如单锚对照轨中锚固定不变）。', avoid: '易混辨析：锚 ≠ 领先指数；禁用不指明候选池的笼统称呼。' },
+      { cat: '标的与轨道', term: '三锚动选（D3）与双锚并行轨（D2）', desc: '生产主轨 D3 每日在深证成指（399001.SZ）、国证2000（399303.SZ）、科创50（000688.SH）三指数中按近 10 日动量选锚；生产并行纸面轨 D2 在深证成指与中证1000（000852.SH）双指数中选锚，跨牛熊周期稳健性更优，用作研究主基线。', avoid: '易混辨析：两轨净值与持仓完全独立，不代表资金对半分仓；切换主轨须人工裁决。' },
+      { cat: '标的与轨道', term: '概念指数（Concept）与标的全集', desc: '同花顺概念指数（885xxx.TI / 886xxx.TI 段）是策略唯一持仓候选标的全集。概念指数本身不可直接下单交易，回测中的基点成本是统一压力假设；且概念目录基于存活快照回填，存在幸存者偏差。', avoid: '易混辨析：概念指数 ≠ 概念个股；标的全集须指明覆盖范围与资格规则。' },
+      { cat: '标的与轨道', term: '退役指数（700050.TI / 932000.CSI）', desc: '微盘股（700050.TI）与中证2000（932000.CSI）因高频接口永久无五分钟行情覆盖，已明令退役并由 config.assert_no_retired 在所有新实验入口硬性拦截；仅历史冻结样本外对照轨 A9/B13 为复现保留。', avoid: '纪律红线：任何新实验或桥文件严禁纳入这两只退役代码。' },
+      { cat: '信号与执行', term: '上涨共振（Resonance）公式', desc: '衡量概念与锚在 10 日观察窗内共同上涨的质量：同步率 = 锚上涨日中概念同步上涨的指数衰减加权比例；捕获率 = 全窗概念正收益加权和 ÷ 锚正收益加权和；最终得分 = 同步率 × √clip(捕获率, 0, 2)。', avoid: '原理要点：捕获率截断在 2 倍再开方，既奖励高弹性主线，又抑制极端单日暴涨异常值。' },
+      { cat: '信号与执行', term: '半衰期（Half-life）与最短持有参数（min_hold）', desc: '半衰期控制 10 日共振窗内历史观察值权重减半所需的交易日数（w = 0.5^(age/h)），按领先指数近 10 日最大回撤分 5/3/2 日三档；min_hold（默认 3）规定成交满 3 个完整收益日收盘后才首次按排名检查换仓。', avoid: '高频误区：半衰期是信号衰减尺度，绝不规定持仓天数；min_hold 期间仍每日检查 5% 止损。' },
+      { cat: '信号与执行', term: '闸门（Gate）与前三名续持缓冲', desc: '闸门要求领先指数近 3 日复合收益 > 0，否则当日候选榜为空（空仓不买；持仓若未满 min_hold 且未止损则继续持有，满期则退至现金）。前三名续持缓冲指单一持仓概念仍在最终榜前 3 名即续持，减少频繁换仓损耗。', avoid: '高频误区：前三名续持缓冲 ≠ 同时持有三只概念；闸门失败 ≠ 当日无条件立刻清仓。' },
+      { cat: '信号与执行', term: '分钟重排（Minute Re-rank）与 V4.4 次日开盘执行', desc: '信号日 T 收盘后，取日线前 5 名概念，用截至当日收盘最近 24 根五分钟收盘价计算无衰减分钟上涨共振重排，生成滞后指令并于下一交易日 T+1 开盘价成交（卖出旧仓保留隔夜收益，新仓从 T+1 开盘至收盘计首日收益）。', avoid: '易混辨析：分钟重排是收盘后的候选排序层 ≠ 分钟执行层（盘中止损等盘中动作）。' },
+      { cat: 'T0微结构与情绪门控', term: '五分钟微结构质量乘子重排（B1_MICRO）', desc: '借鉴日内回转（T0）微结构理论与 G 系连续边际定价，在 post_rank 钩子中用“帕金森极值波动率安全垫 × (1 − alpha_micro × 尾盘诱多回落毒流项)”修正五分钟得分，有效剔除单边冲高跳水与无波动磨损概念。', avoid: '实证结论：连续乘子在 D2 与 D3 样本内外均优于四象限二值硬开关（B2_QUAD）。' },
+      { cat: 'T0微结构与情绪门控', term: '帕金森波动率（Parkinson）与走势效率（ER / CHOP）', desc: '帕金森波动率利用五分钟或一分钟高低极值对数平方估算日内真实振幅，衡量能否覆盖双边交易摩擦；考夫曼效率比 ER = |净位移|/逐柱位移和（趋 1 为强单边），震荡指数 CHOP > 61.8 为无趋势震荡、< 38.2 为强单边。', avoid: '微结构直觉：单边急拉后从高点大幅回落代表知情卖盘派发（逆向选择毒流），次日开盘接盘赔率极差。' },
+      { cat: 'T0微结构与情绪门控', term: '统计跳跃模型（CJM / SJM）与跳跃罚项（jump_penalty）', desc: '相比传统隐马尔可夫模型（HMM）易受单日噪声扰动高频闪烁，统计跳跃模型在聚类目标中引入时序转移代价 jump_penalty，仅当切换状态的累计似然收益超过该门槛时才切换；稀疏版 SJM 还能自动筛选高判别力特征。', avoid: '防泄漏红线：实盘与回测严禁使用全样本平滑（predict_proba）或维特比解码，只能用因果前向滤波。' },
+      { cat: 'T0微结构与情绪门控', term: '短线情绪五维特征与恐慌出清解耦', desc: '在剔除风险警示股（ST）、北交所与上市未满 5 日新股后提取：涨跌停净生态、炸板率与均值减中位数剪刀差、昨涨停溢价与连板晋级、均线广度与量能分位、大小市值与前 5% 成交拥挤度，成功把“高潮分歧退潮（后 20 日均跌）”与“极高波恐慌出清（后 20 日均涨 +6%）”彻底剥离。', avoid: '关键教训：千股跌停恐慌极值日是反弹观察态，绝不能滞后砍仓至地板。' },
+      { cat: 'T0微结构与情绪门控', term: '信息熵折扣、快降慢升滞回与影子模式纸面验证', desc: '用状态概率的归一化香农熵度量模型分歧，高分歧时自动打折目标资金敞口；风险恶化超 1% 立即按高系数（0.75）快降保命，企稳修复须越过 5% 死区并连续确认 2 日才按低系数（0.25）慢升。影子模式纸面验证只读记录反事实归因，不改写冻结生产指令。', avoid: '实证权衡：慢轨连续敞口在 2026Q4 退潮期避险显著（规避踏空比 >1.68），但牛市主升期易踏空，故坚守影子风险预警定位。' },
+      { cat: '验证纪律与七定律', term: '定律 L1（快慢功能挤占）与 L2（孤峰必伪）', desc: 'L1：新风控或加速组件若与栈内既有机制（3 日闸门、领先半衰期、5% 止损）抢同一功能必败，增益只来自正交信息（如当日尾盘五分钟微结构）。L2：参数网格上单点亮眼而相邻格点塌陷的“孤峰”必属过拟合伪增益，必须配左右边缘探针检验连贯性。', avoid: '本轮印证：离散情绪门控 A2_GATE 与既有闸门挤占而全线负增益；B1_MICRO 在 D2 五档连贯全正通过 L2。' },
+      { cat: '验证纪律与七定律', term: '定律 L3（样本内上界）与 L4（天然免疫大杂烩）', desc: 'L3：存活概念目录越宽、筛选网格越多，样本内最高数字越虚，一切样本内回测只能按“上界”解读而非未来可实现收益。L4：成分股超 200 只的宽基化大杂烩概念同步率与捕获率天然平庸，进不了前五名，无需人工剔除。', avoid: '合规要求：所有收益报告必须注明不可直接交易、统一成本假设与幸存者偏差。' },
+      { cat: '验证纪律与七定律', term: '定律 L5（池与组件交互）、L6（领先基准）与 L7（降级预注册）', desc: 'L5：组件效果随锚池与执行栈变化，绝无免费跨栈迁移（如 B1_MICRO 在 D2 全档过线、在 D3 高弹性池仅温和带过线）。L6：概念跟随的是当日领先指数而非全A。L7：任何缺数回退必须事先注册并精确计数上报（禁止临时静默填补）。', avoid: '易混辨析：预注册回退叫“降级（Fallback）”；未注册的临时修补不得混称降级。' }
+    ];
+
+    let currentSim = 'micro';
+    let currentCat = 'ALL';
+
+    function cssVar(name, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+    }
+
+    function switchSim(mode) {
+      currentSim = mode;
+      ['micro', 'res', 'hys'].forEach(m => {
+        document.getElementById('tab-sim-' + m).classList.toggle('active', m === mode);
+        document.getElementById('ctrl-' + m).classList.toggle('hidden', m !== mode);
+      });
+      renderSim();
+    }
+
+    function renderSim() {
+      if (currentSim === 'micro') renderMicroSim();
+      else if (currentSim === 'res') renderResSim();
+      else renderHysSim();
+    }
+
+    function statCard(title, val) {
+      return `<div class="sub-box"><div class="muted">${title}</div><div class="stat-val">${val}</div></div>`;
+    }
+
+    function renderMicroSim() {
+      const track = document.getElementById('sel-micro-track').value;
+      const cost = parseInt(document.getElementById('sel-micro-cost').value, 10);
+      const idx = parseInt(document.getElementById('rng-micro-alpha').value, 10);
+      const d = MICRO_CURVES[track][cost];
+
+      document.getElementById('lbl-micro-track').textContent = track === 'D2' ? 'D2 双锚研究基线' : 'D3 三锚生产主轨';
+      document.getElementById('lbl-micro-cost').textContent = cost + ' bp';
+      document.getElementById('lbl-micro-alpha').textContent = d.labels[idx];
+
+      const baseRet = d.ret[0], curRet = d.ret[idx], dRet = (curRet - baseRet).toFixed(2);
+      const baseDd = d.dd[0], curDd = d.dd[idx], dDd = (curDd - baseDd).toFixed(2);
+
+      document.getElementById('hero-conclusion').innerHTML =
+        `在单边 <code>${cost}bp</code> 成本、5 相位中位、2025-09-22 至 2026-09-18 分钟子窗（<code>MWIN</code>）样本内上界口径下，<code>${track}</code> 轨配置 <code>alpha_micro=${d.alphas[idx].toFixed(2)}</code> 时总收益为 <b>+${curRet.toFixed(2)}%</b>（相对无改动基准 +${baseRet.toFixed(2)}% 变化 <b>${dRet >= 0 ? '+' : ''}${dRet}pp</b>），最大回撤为 <b>${curDd.toFixed(2)}%</b>。`;
+
+      const fg = cssVar('--fg', '#0f172a'), muted = cssVar('--muted', '#64748b');
+      const border = cssVar('--border', '#cbd5e1'), primary = cssVar('--primary', '#2563eb');
+      const warn = cssVar('--warning', '#d97706'), ok = cssVar('--success', '#059669');
+
+      const W = 760, H = 250, padL = 58, padR = 48, padT = 24, padB = 42;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const minY = Math.min(0, ...d.ret) - 5, maxY = Math.max(...d.ret) + 12;
+      const xAt = i => padL + (i / (d.alphas.length - 1)) * plotW;
+      const yAt = v => padT + plotH - ((v - minY) / (maxY - minY)) * plotH;
+
+      let gridSvg = '';
+      for (let g = 0; g <= 4; g++) {
+        const val = minY + (g / 4) * (maxY - minY), y = yAt(val);
+        gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${border}" stroke-dasharray="3,3" />`;
+        gridSvg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="${muted}">${val.toFixed(0)}%</text>`;
+      }
+
+      const pts = d.ret.map((v, i) => `${xAt(i)},${yAt(v)}`).join(' ');
+      const baseY = yAt(baseRet);
+      let dotsSvg = '';
+      d.ret.forEach((v, i) => {
+        const cx = xAt(i), cy = yAt(v), isSel = i === idx;
+        dotsSvg += `<circle cx="${cx}" cy="${cy}" r="${isSel ? 7 : 4.5}" fill="${isSel ? ok : primary}" stroke="${fg}" stroke-width="${isSel ? 2 : 1}" />`;
+        dotsSvg += `<text x="${cx}" y="${cy - 11}" text-anchor="middle" font-size="12" font-weight="${isSel ? '700' : '400'}" fill="${isSel ? fg : muted}">+${v.toFixed(1)}%</text>`;
+        dotsSvg += `<text x="${cx}" y="${H - 14}" text-anchor="middle" font-size="12" fill="${isSel ? fg : muted}">${d.alphas[i].toFixed(2)}</text>`;
+      });
+
+      document.getElementById('sim-chart-box').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:540px;height:auto;">
+          ${gridSvg}
+          <line x1="${padL}" y1="${baseY}" x2="${W - padR}" y2="${baseY}" stroke="${warn}" stroke-width="1.5" stroke-dasharray="5,4" />
+          <text x="${W - padR - 4}" y="${baseY - 6}" text-anchor="end" font-size="12" fill="${warn}">原冻结基准 +${baseRet.toFixed(2)}%</text>
+          <polyline fill="none" stroke="${primary}" stroke-width="2.5" points="${pts}" />
+          ${dotsSvg}
+          <text x="${padL + plotW / 2}" y="${H - 1}" text-anchor="middle" font-size="12" fill="${muted}">毒流折扣权重 alpha_micro（0.05 与 1.00 为左右边缘探针，0.35 为预注册中心档）</text>
+        </svg>`;
+
+      document.getElementById('sim-readout').innerHTML =
+        statCard('5相位中位总收益', `+${curRet.toFixed(2)}%`) +
+        statCard('相对基准收益差', `${dRet >= 0 ? '+' : ''}${dRet} pp`) +
+        statCard('5相位中位最大回撤', `${curDd.toFixed(2)}% (${dDd >= 0 ? '+' : ''}${dDd}pp)`) +
+        statCard('完整交易胜率', `${d.wr[idx].toFixed(2)}%`);
+    }
+
+    function renderResSim() {
+      const dd = parseFloat(document.getElementById('rng-res-dd').value);
+      const sync = parseFloat(document.getElementById('rng-res-sync').value);
+      const cap = parseFloat(document.getElementById('rng-res-cap').value);
+      const hl = dd <= 2.0 ? 5 : (dd <= 4.0 ? 3 : 2);
+      const tierText = dd <= 2.0 ? '低回撤稳态档 (≤2%)' : (dd <= 4.0 ? '中回撤过渡档 (2%~4%)' : '高回撤敏捷档 (>4%)');
+
+      document.getElementById('lbl-res-dd').textContent = `${dd.toFixed(1)}% → 半衰期 ${hl} 日`;
+      document.getElementById('lbl-res-sync').textContent = sync.toFixed(2);
+      document.getElementById('lbl-res-cap').textContent = cap.toFixed(2);
+
+      const clippedCap = Math.min(2.0, Math.max(0.0, cap));
+      const score = sync * Math.sqrt(clippedCap);
+
+      document.getElementById('hero-conclusion').innerHTML =
+        `当领先指数近 10 日路径最大回撤为 <b>${dd.toFixed(1)}%</b> 时，引擎自动定档半衰期 <code>half_life=${hl}</code> 日（${tierText}），在同步率 <code>${sync.toFixed(2)}</code> 与捕获率 <code>${cap.toFixed(2)}</code>（截断上限 2.00）下，最终上涨共振得分为 <b>${score.toFixed(4)}</b>。`;
+
+      const weights = [];
+      for (let t = 0; t < 10; t++) {
+        const age = 9 - t;
+        weights.push({ label: age === 0 ? 'T日' : `T-${age}`, age, w: Math.pow(0.5, age / hl) });
+      }
+      const sumW = weights.reduce((a, b) => a + b.w, 0);
+      const recent3Share = (weights.slice(7).reduce((a, b) => a + b.w, 0) / sumW * 100).toFixed(1);
+
+      const fg = cssVar('--fg', '#0f172a'), muted = cssVar('--muted', '#64748b');
+      const border = cssVar('--border', '#cbd5e1'), primary = cssVar('--primary', '#2563eb');
+
+      const W = 760, H = 240, padL = 52, padR = 24, padT = 24, padB = 38;
+      const plotW = W - padL - padR, plotH = H - padT - padB, barW = plotW / 10 * 0.58;
+
+      let barsSvg = '';
+      weights.forEach((item, i) => {
+        const x = padL + (i + 0.21) * (plotW / 10), h = item.w * plotH, y = padT + plotH - h;
+        barsSvg += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="${primary}" opacity="${0.45 + 0.55 * item.w}" />`;
+        barsSvg += `<text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-size="12" fill="${fg}">${item.w.toFixed(2)}</text>`;
+        barsSvg += `<text x="${x + barW / 2}" y="${H - 14}" text-anchor="middle" font-size="12" fill="${muted}">${item.label}</text>`;
+      });
+
+      document.getElementById('sim-chart-box').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:540px;height:auto;">
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="${border}" />
+          ${barsSvg}
+        </svg>`;
+
+      document.getElementById('sim-readout').innerHTML =
+        statCard('半衰期档位', `${hl} 个交易日`) +
+        statCard('近 3 日权重集中度', `${recent3Share}%`) +
+        statCard('截断后 √捕获率', Math.sqrt(clippedCap).toFixed(4)) +
+        statCard('上涨共振综合得分', score.toFixed(4));
+    }
+
+    function renderHysSim() {
+      const gamma = parseFloat(document.getElementById('rng-hys-gamma').value);
+      const tauDown = parseFloat(document.getElementById('rng-hys-down').value);
+      const confDays = parseInt(document.getElementById('rng-hys-conf').value, 10);
+
+      document.getElementById('lbl-hys-gamma').textContent = gamma.toFixed(2);
+      document.getElementById('lbl-hys-down').textContent = tauDown.toFixed(2);
+      document.getElementById('lbl-hys-conf').textContent = `${confDays} 日`;
+
+      const scenario = [
+        { d: 'D1 发酵', raw: 0.90, ent: 0.25, risk: 0.08 },
+        { d: 'D2 发酵', raw: 0.92, ent: 0.22, risk: 0.07 },
+        { d: 'D3 过热', raw: 0.85, ent: 0.55, risk: 0.20 },
+        { d: 'D4 高潮', raw: 0.58, ent: 0.88, risk: 0.48 },
+        { d: 'D5 分歧', raw: 0.42, ent: 0.92, risk: 0.62 },
+        { d: 'D6 退潮', raw: 0.22, ent: 0.45, risk: 0.82 },
+        { d: 'D7 退潮', raw: 0.20, ent: 0.35, risk: 0.85 },
+        { d: 'D8 假反抽', raw: 0.62, ent: 0.96, risk: 0.32 },
+        { d: 'D9 杀跌', raw: 0.24, ent: 0.40, risk: 0.76 },
+        { d: 'D10 出清', raw: 0.45, ent: 0.35, risk: 0.25 },
+        { d: 'D11 企稳1', raw: 0.68, ent: 0.45, risk: 0.22 },
+        { d: 'D12 企稳2', raw: 0.76, ent: 0.35, risk: 0.16 },
+        { d: 'D13 修复', raw: 0.84, ent: 0.28, risk: 0.12 },
+        { d: 'D14 主升', raw: 0.90, ent: 0.22, risk: 0.08 }
+      ];
+
+      const floor = 0.15, tauUp = 0.25;
+      let prevCap = 0.88, conf = 0;
+      const targets = [], caps = [];
+      scenario.forEach(s => {
+        const eTarget = Math.min(1.0, Math.max(floor, floor + (1 - gamma * s.ent) * Math.max(0, s.raw - floor)));
+        let nextCap = prevCap;
+        if (eTarget < prevCap - 0.01) {
+          nextCap = prevCap + tauDown * (eTarget - prevCap);
+          conf = 0;
+        } else if (eTarget > prevCap + 0.05 && s.risk < 0.40) {
+          conf += 1;
+          if (conf >= confDays) nextCap = prevCap + tauUp * (eTarget - prevCap);
+        } else {
+          if (s.risk >= 0.40) conf = 0;
+        }
+        prevCap = Math.min(1.0, Math.max(floor, nextCap));
+        targets.push(eTarget * 100);
+        caps.push(prevCap * 100);
+      });
+
+      document.getElementById('hero-conclusion').innerHTML =
+        `在 14 日典型退潮与假反抽压力情景下，信息熵折扣（<code>gamma=${gamma.toFixed(2)}</code>）与快降慢升滞回（<code>tau_down=${tauDown.toFixed(2)}</code>、企稳确认 <code>${confDays}</code> 日）在 D8 单日假反抽日将有效资金敞口锁在 <b>${caps[7].toFixed(1)}%</b>，避免高位追涨挨套。`;
+
+      const fg = cssVar('--fg', '#0f172a'), muted = cssVar('--muted', '#64748b');
+      const border = cssVar('--border', '#cbd5e1'), primary = cssVar('--primary', '#2563eb'), warn = cssVar('--warning', '#d97706');
+
+      const W = 760, H = 245, padL = 48, padR = 24, padT = 22, padB = 42;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xAt = i => padL + (i / (scenario.length - 1)) * plotW;
+      const yAt = v => padT + plotH - (v / 100) * plotH;
+
+      const tPts = targets.map((v, i) => `${xAt(i)},${yAt(v)}`).join(' ');
+      const cPts = caps.map((v, i) => `${xAt(i)},${yAt(v)}`).join(' ');
+      let xLabels = '';
+      scenario.forEach((s, i) => {
+        if (i % 2 === 0 || i === 7 || i === 13) {
+          xLabels += `<text x="${xAt(i)}" y="${H - 12}" text-anchor="middle" font-size="12" fill="${i === 7 ? warn : muted}">${s.d}</text>`;
+        }
+      });
+
+      document.getElementById('sim-chart-box').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:560px;height:auto;">
+          <line x1="${padL}" y1="${yAt(20)}" x2="${W - padR}" y2="${yAt(20)}" stroke="${border}" stroke-dasharray="3,3" />
+          <line x1="${padL}" y1="${yAt(60)}" x2="${W - padR}" y2="${yAt(60)}" stroke="${border}" stroke-dasharray="3,3" />
+          <line x1="${padL}" y1="${yAt(100)}" x2="${W - padR}" y2="${yAt(100)}" stroke="${border}" stroke-dasharray="3,3" />
+          <text x="${padL - 6}" y="${yAt(20) + 4}" text-anchor="end" font-size="12" fill="${muted}">20%</text>
+          <text x="${padL - 6}" y="${yAt(60) + 4}" text-anchor="end" font-size="12" fill="${muted}">60%</text>
+          <text x="${padL - 6}" y="${yAt(100) + 4}" text-anchor="end" font-size="12" fill="${muted}">100%</text>
+          <polyline fill="none" stroke="${warn}" stroke-width="1.8" stroke-dasharray="4,4" points="${tPts}" />
+          <polyline fill="none" stroke="${primary}" stroke-width="2.8" points="${cPts}" />
+          <circle cx="${xAt(7)}" cy="${yAt(caps[7])}" r="6" fill="${warn}" />
+          <text x="${xAt(7)}" y="${yAt(caps[7]) - 10}" text-anchor="middle" font-size="12" fill="${fg}">假反抽锁仓 ${caps[7].toFixed(0)}%</text>
+          ${xLabels}
+        </svg>`;
+
+      document.getElementById('sim-readout').innerHTML =
+        statCard('D6 退潮首日快降上限', `${caps[5].toFixed(1)}%`) +
+        statCard('D8 假反抽有效上限', `${caps[7].toFixed(1)}% (虚线 ${targets[7].toFixed(1)}%)`) +
+        statCard('D10 恐慌出清保护位', `${caps[9].toFixed(1)}% (禁砍至0%)`) +
+        statCard('D14 连续企稳后恢复', `${caps[13].toFixed(1)}%`);
+    }
+
+    function switchResultTable(key) {
+      ['MWIN', 'ABL', 'OOS'].forEach(k => {
+        document.getElementById('btn-tbl-' + k.toLowerCase()).classList.toggle('active', k === key);
+      });
+      document.getElementById('result-tbody').innerHTML = RESULT_TABLES[key].map(r => `
+        <tr class="${r.hi ? 'hi' : ''}">
+          <td>${r.tr}</td>
+          <td>${r.name}</td>
+          <td class="num">${r.ret}</td>
+          <td class="num">${r.dd}</td>
+          <td class="num ${r.dret.startsWith('+') && r.dret !== '+0.00pp' ? 'pos' : ''}">${r.dret}</td>
+          <td class="num">${r.ddd}</td>
+          <td class="num">${r.exp}</td>
+          <td class="note">${r.note}</td>
+        </tr>`).join('');
+    }
+
+    function setCat(cat) {
+      currentCat = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cat === cat);
+      });
+      renderGlossary();
+    }
+
+    function renderGlossary() {
+      const q = (document.getElementById('term-search').value || '').trim().toLowerCase();
+      const filtered = GLOSSARY.filter(item => {
+        const matchCat = currentCat === 'ALL' || item.cat === currentCat;
+        const matchQ = !q || item.term.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.avoid.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      document.getElementById('glossary-grid').innerHTML = filtered.map(item => `
+        <div class="sub-box">
+          <div class="term-head">
+            <span class="term-title">${item.term}</span>
+            <span class="tag" style="color:var(--muted)">${item.cat}</span>
+          </div>
+          <div class="muted" style="line-height:1.65;">${item.desc}</div>
+          <div class="term-avoid">${item.avoid}</div>
+        </div>`).join('');
+    }
+
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderSim);
+    renderSim();
+    switchResultTable('MWIN');
+    renderGlossary();
+  </script>
+</body>
+</html>
