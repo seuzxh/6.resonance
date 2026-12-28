@@ -1,7 +1,7 @@
 # 预注册：融合日内回转微结构与大势情绪门控的概念共振优化实验
 
 > 注册日期：2026-12-28。
-> 实施脚本：`research/t0_micro_regime_gate_run.py`。
+> 实施脚本：`research/t0_micro_regime_gate_run.py`（完整代码快照 `29736f5`，已按铁律四于收口提交清理）。
 > 脚本仅依赖稳定层与只读桥文件（两环境间的数据契约）。
 > 运行环境为 conda `resonance`，生产配置与样本外（OOS）账本零改动。
 
