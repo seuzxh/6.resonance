@@ -18,7 +18,7 @@
 2026-12-28 多锚多周期并集预选实验已收口，判不采纳。
 脚本只读本仓缓存，完成 51 组方案与 2,448 次回放。
 预注册设计与结论见 [multiscale-union-rerank](../docs/research/multiscale-union-rerank.md)。
-一次性实施脚本待快照提交后按铁律四清理。
+完整实施快照为 `85d6740`，一次性脚本已按铁律四清理。
 本地数据表保留在 `outputs/multiscale_union_rerank/`。
 负结论已登记实验手册。
 
