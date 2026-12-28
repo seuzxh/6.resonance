@@ -120,11 +120,11 @@
     <section class="card">
       <div class="row-between divider-b">
         <div>
-          <span class="tag">6.resonance · 交互式原理实验室</span>
-          <h1>指数—概念上涨共振与日内回转（T0）微结构优化沙盘</h1>
+          <span class="tag">6.resonance · V4.5 交互式原理实验室</span>
+          <h1>指数—概念上涨共振与 V4.5 尾盘五分钟毒流重排沙盘</h1>
         </div>
         <div class="tabs" role="tablist">
-          <button id="tab-sim-micro" class="btn active" onclick="switchSim('micro')">① 五分钟微结构实证曲线</button>
+          <button id="tab-sim-micro" class="btn active" onclick="switchSim('micro')">① V4.5 尾盘毒流折扣曲线</button>
           <button id="tab-sim-res" class="btn" onclick="switchSim('res')">② 上涨共振与半衰期衰减</button>
           <button id="tab-sim-hys" class="btn" onclick="switchSim('hys')">③ 信息熵折扣与快降慢升滞回</button>
         </div>
@@ -134,10 +134,10 @@
 
       <div id="ctrl-micro" class="grid-3">
         <label class="ctrl">
-          <span class="row-between"><span class="muted">基准轨切换</span><span id="lbl-micro-track" style="font-family:var(--mono)">D2 双锚研究基线</span></span>
+          <span class="row-between"><span class="muted">基准轨切换</span><span id="lbl-micro-track" style="font-family:var(--mono)">D3 三锚生产主轨</span></span>
           <select id="sel-micro-track" onchange="renderSim()">
+            <option value="D3" selected>D3 三锚动选（深证成指 + 国证2000 + 科创50）</option>
             <option value="D2">D2 双锚动选（深证成指 + 中证1000）</option>
-            <option value="D3">D3 三锚动选（深证成指 + 国证2000 + 科创50）</option>
           </select>
         </label>
         <label class="ctrl">
@@ -149,14 +149,14 @@
           </select>
         </label>
         <label class="ctrl">
-          <span class="row-between"><span class="muted">毒流折扣权重 <code>alpha_micro</code></span><span id="lbl-micro-alpha" style="font-family:var(--mono);color:var(--primary)">0.35 (中心档)</span></span>
-          <input id="rng-micro-alpha" type="range" min="0" max="5" step="1" value="3" oninput="renderSim()" />
+          <span class="row-between"><span class="muted">毒流折扣权重 <code>micro_toxic_alpha</code></span><span id="lbl-micro-alpha" style="font-family:var(--mono);color:var(--primary)">0.20 (V4.5冻结档)</span></span>
+          <input id="rng-micro-alpha" type="range" min="0" max="8" step="1" value="3" oninput="renderSim()" />
         </label>
       </div>
 
       <div id="ctrl-res" class="grid-3 hidden">
         <label class="ctrl">
-          <span class="row-between"><span class="muted">领先指数近 10 日路径最大回撤</span><span id="lbl-res-dd" style="font-family:var(--mono);color:var(--primary)">1.6% → 半衰期 5 日</span></span>
+          <span class="row-between"><span class="muted">领先指数近 10 日最大回撤</span><span id="lbl-res-dd" style="font-family:var(--mono);color:var(--primary)">1.6% → 半衰期 5 日</span></span>
           <input id="rng-res-dd" type="range" min="0.5" max="6.5" step="0.1" value="1.6" oninput="renderSim()" />
         </label>
         <label class="ctrl">
@@ -188,53 +188,71 @@
       <div id="sim-readout" class="grid-4 divider-t"></div>
     </section>
 
-    <!-- ==================== 模块一：V4.4 策略全链路原理 ==================== -->
+    <!-- ==================== 模块一：V4.5 策略全链路原理与防拉尾盘/冲高跳水解析 ==================== -->
     <section>
       <div style="margin-bottom: 12px;">
-        <h2>一、策略全链路核心原理（从信号日 T 收盘到下一交易日 T+1 开盘）</h2>
-        <div class="muted">现行生产主轨为 V4.4 次日开盘执行的三锚动选（<code>D3</code>），与双锚研究主基线（<code>D2</code>）共用同一稳定引擎。</div>
+        <h2>一、V4.5 策略全链路核心原理（从信号日 T 收盘到下一交易日 T+1 开盘）</h2>
+        <div class="muted">现行生产主轨为 V4.5 尾盘毒流重排三锚动选（<code>D3</code>），与双锚并行纸面轨（<code>D2</code>）共用同一稳定引擎。</div>
       </div>
 
       <div class="grid-5">
         <div class="step-card">
           <div class="step-no">步骤 1 · 选锚与闸门</div>
           <div class="step-title">动选锚 + 3 日正收益闸门</div>
-          <div class="muted">信号日 <code>T</code> 收盘比较池内宽基近 10 日复合收益，最高者为当日领先指数（本方案中同为当日锚）。若近 3 日复合收益 ≤ 0，闸门关闭，当日候选榜为空。</div>
+          <div class="muted">信号日 <code>T</code> 收盘比较池内宽基近 10 日复合收益，最高者为当日领先指数（本方案中兼任当日锚）。若近 3 日复合收益 ≤ 0，闸门关闭，当日候选榜为空。</div>
         </div>
         <div class="step-card">
           <div class="step-no">步骤 2 · 日线共振初选</div>
           <div class="step-title">动态半衰期上涨共振前五名</div>
-          <div class="muted">按领先指数自身近 10 日最大回撤定档半衰期（≤2% 用 5 日，≤4% 用 3 日，&gt;4% 用 2 日）。对近 3 日收益为正的概念计算 <code>同步率 × √截断捕获率</code>，取前 5 名。</div>
+          <div class="muted">引擎按领先指数近 10 日最大回撤定档半衰期。回撤 ≤2% 用 5 日，≤4% 用 3 日，&gt;4% 用 2 日。近 3 日正收益概念按 <code>同步率 × √截断捕获率</code> 取前 5 名。</div>
         </div>
         <div class="step-card highlight">
-          <div class="step-no">步骤 3 · 尾盘五分钟层 ★</div>
-          <div class="step-title">24 根重排 + T0 微结构乘子</div>
-          <div class="muted">原策略用尾盘 24 根五分钟收盘同涨重排。本轮头号升级候选 <code>B1_MICRO</code> 叠加帕金森极值波动安全垫与尾盘诱多回落毒流折扣，过滤单边冲高跳水概念。</div>
+          <div class="step-no">步骤 3 · V4.5 尾盘层 ★</div>
+          <div class="step-title">24 根重排 + 0.20 毒流折扣</div>
+          <div class="muted">引擎取尾盘 24 根五分钟四价算共振分，再乘 <code>1 - 0.20 × 尾盘毒流项</code> 重排。四价缺失时按定律七（<code>L7</code>）回退原分钟榜并计入 <code>minute_ohlc_fallback</code>。</div>
         </div>
         <div class="step-card">
           <div class="step-no">步骤 4 · 持仓状态机</div>
           <div class="step-title">单一持仓 + 最短持有 + 止损</div>
-          <div class="muted">账户最多持有一只概念指数。每日先查相对入场收盘价的 5% 止损（止损后冷静 1 日）；未止损且满 <code>min_hold=3</code> 日后，仍在最终前 3 名则续持，跌出则换第 1 名。</div>
+          <div class="muted">账户最多持有一只概念指数。每日先查相对入场收盘价的 5% 止损（止损后冷静 1 日）；未止损且满 <code>min_hold=3</code>（最短持有参数）日后，仍在最终前 3 名则续持，跌出则换第 1 名。</div>
         </div>
         <div class="step-card">
           <div class="step-no">步骤 5 · 次日成交与影子层</div>
           <div class="step-title">T+1 开盘执行 + 慢轨影子监控</div>
-          <div class="muted">滞后指令于 <code>T+1</code> 开盘价成交，换仓扣双边成本。跨仓大势情绪慢轨（<code>CJM / SJM</code> + 滞回）以影子模式纸面验证并行监控退潮风险，不篡改生产冻结指令。</div>
+          <div class="muted">滞后指令于 <code>T+1</code>（下一交易日）开盘价成交，换仓扣双边成本。情绪慢轨统计跳跃模型（<code>CJM / SJM</code>）并行执行影子模式纸面验证。该层仅监控退潮风险，不改写生产冻结指令。</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 12px;">
+        <div class="step-no">V4.5 核心机制辨析 · 为什么惩罚“冲高跳水”而不惩罚“尾盘放量守高”？</div>
+        <div class="grid-3" style="margin-top: 10px;">
+          <div class="sub-box">
+            <div class="step-title">① 急拉尾盘守高（家族 T2 证伪）</div>
+            <div class="muted">概念指数由数十只成分股聚合，不同于单只庄股偷袭。当 14:30 后放量突破且收盘守住全天最高点（<code>d_tail=0</code>）时，代表成分股资金形成共振共识。实验惩罚末 6 根突刺（<code>tail_rush</code>）在 <code>D3</code> 劣化至 <code>-30.08pp</code>。</div>
+          </div>
+          <div class="sub-box">
+            <div class="step-title">② 单边冲高尾盘跳水（V4.5 精确打击）</div>
+            <div class="muted">盘中单边急拉使震荡指数 <code>chop</code> 走低。若尾盘大幅回落（<code>d_tail</code> 走高），毒流项 <code>toxic_pullback</code> 显著放大。这代表日内跟风盘在尾盘遭遇派发分歧，次日 <code>T+1</code> 开盘接盘极易补跌。</div>
+          </div>
+          <div class="sub-box">
+            <div class="step-title">③ 奥卡姆剃刀去安全垫（过 L2 宽平台）</div>
+            <div class="muted">含帕金森安全垫（<code>safety_pad</code>）的双乘子方案在 <code>D3</code> 的 <code>0.25~0.30</code> 档出现负超额凹坑。V4.5 仅保留单参数 <code>micro_toxic_alpha=0.20</code>。它在 <code>0.05~0.50</code> 连续 7 档对两轨全获 <code>5/5</code> 相位正超额。</div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 模块二：实证回测与消融对比看板 ==================== -->
+    <!-- ==================== 模块二：V4.5 官方迁移与三族选型看板 ==================== -->
     <section class="card">
       <div class="row-between divider-b">
         <div>
-          <h2>二、T0 微结构与大势慢轨门控实证及消融结果</h2>
-          <div class="muted">概念指数不可直接交易，基点（<code>bp</code>，1 个基点=0.01%）成本为统一压力假设，存活目录存在幸存者偏差，样本内数字均按上界解读。</div>
+          <h2>二、V4.5 官方迁移重算、三族选型与慢轨影子结果</h2>
+          <div class="muted">概念指数不可直接交易，基点（<code>bp</code>，1 个基点=0.01%）成本为统一压力假设。存活目录存在幸存者偏差，样本内数字均按上界解读。</div>
         </div>
         <div class="tabs">
-          <button id="btn-tbl-mwin" class="btn active" onclick="switchResultTable('MWIN')">样本内分钟子窗 MWIN</button>
-          <button id="btn-tbl-abl" class="btn" onclick="switchResultTable('ABL')">微结构双因子事后消融</button>
-          <button id="btn-tbl-oos" class="btn" onclick="switchResultTable('OOS')">2026Q4 独立样本外影子窗</button>
+          <button id="btn-tbl-mwin" class="btn active" onclick="switchResultTable('MWIN')">样本内 MWIN 与 FULL (10bp)</button>
+          <button id="btn-tbl-abl" class="btn" onclick="switchResultTable('ABL')">V4.5 三族选型对比 (MWIN 10bp)</button>
+          <button id="btn-tbl-oos" class="btn" onclick="switchResultTable('OOS')">2026Q4 独立样本外实绩</button>
         </div>
       </div>
       <div class="table-wrap">
@@ -261,7 +279,7 @@
       <div class="row-between" style="margin-bottom: 12px;">
         <div>
           <h2>三、项目核心名词、易混词辨析与实验七定律词典</h2>
-          <div class="muted">严格对齐本仓 <code>CONTEXT.md</code> 与 <code>experiment-playbook.md</code>，支持分类筛选与实时检索。</div>
+          <div class="muted">词条对齐本仓 <code>CONTEXT.md</code> 与 <code>experiment-playbook.md</code>。支持分类筛选与实时检索。</div>
         </div>
         <input id="term-search" type="text" style="width: 270px; max-width: 100%;" oninput="renderGlossary()" placeholder="搜索名词、公式或定律（如：半衰期、CJM、L1、毒流）..." />
       </div>
@@ -279,68 +297,67 @@
 
   <script>
     const MICRO_CURVES = {
-      D2: {
-        0:  { alphas: [0, 0.05, 0.20, 0.35, 0.50, 1.00], labels: ['0 (原基准)', '0.05 (左探针)', '0.20', '0.35 (中心档)', '0.50', '1.00 (右探针)'], ret: [56.57, 113.63, 109.11, 83.93, 93.65, 96.06], dd: [-16.58, -15.34, -15.34, -15.34, -12.50, -11.33], wr: [66.67, 67.57, 67.57, 69.23, 69.23, 71.79] },
-        10: { alphas: [0, 0.05, 0.20, 0.35, 0.50, 1.00], labels: ['0 (原基准)', '0.05 (左探针)', '0.20', '0.35 (中心档)', '0.50', '1.00 (右探针)'], ret: [44.96, 98.58, 94.38, 70.29, 79.29, 81.16], dd: [-17.98, -15.76, -15.76, -15.76, -13.71, -11.86], wr: [64.10, 67.57, 67.57, 69.23, 69.23, 71.79] },
-        30: { alphas: [0, 0.05, 0.20, 0.35, 0.50, 1.00], labels: ['0 (原基准)', '0.05 (左探针)', '0.20', '0.35 (中心档)', '0.50', '1.00 (右探针)'], ret: [24.23, 71.55, 67.93, 45.94, 53.65, 54.64], dd: [-20.73, -16.60, -16.60, -16.60, -16.10, -12.91], wr: [58.97, 64.86, 64.86, 61.54, 61.54, 61.54] }
-      },
       D3: {
-        0:  { alphas: [0, 0.05, 0.20, 0.35, 0.50, 1.00], labels: ['0 (原基准)', '0.05 (左探针)', '0.20', '0.35 (中心档)', '0.50', '1.00 (右探针)'], ret: [100.22, 109.01, 110.48, 115.58, 94.50, 78.43], dd: [-12.40, -14.15, -10.71, -14.15, -12.89, -13.17], wr: [69.23, 68.42, 71.79, 71.79, 67.50, 70.00] },
-        10: { alphas: [0, 0.05, 0.20, 0.35, 0.50, 1.00], labels: ['0 (原基准)', '0.05 (左探针)', '0.20', '0.35 (中心档)', '0.50', '1.00 (右探针)'], ret: [85.38, 93.90, 94.87, 99.59, 79.72, 64.54], dd: [-12.82, -14.67, -12.00, -14.67, -13.41, -13.98], wr: [66.67, 65.79, 69.23, 69.23, 65.00, 67.50] },
-        30: { alphas: [0, 0.05, 0.20, 0.35, 0.50, 1.00], labels: ['0 (原基准)', '0.05 (左探针)', '0.20', '0.35 (中心档)', '0.50', '1.00 (右探针)'], ret: [58.87, 66.84, 67.01, 71.05, 53.41, 39.88], dd: [-15.57, -15.69, -14.77, -15.69, -14.44, -17.36], wr: [58.97, 63.16, 66.67, 64.10, 60.00, 57.50] }
+        0:  { alphas: [0, 0.05, 0.15, 0.20, 0.25, 0.30, 0.35, 0.50, 1.00], labels: ['0 (V4.4基准)', '0.05 (左探针)', '0.15', '0.20 (V4.5冻结)', '0.25', '0.30', '0.35', '0.50', '1.00 (右探针)'], ret: [100.22, 115.40, 115.53, 117.05, 106.91, 103.74, 130.90, 106.10, 95.10], dd: [-12.40, -14.15, -14.15, -11.64, -12.89, -12.89, -14.15, -12.89, -13.17], wr: [69.23, 71.05, 71.05, 74.36, 71.79, 71.79, 74.36, 67.50, 72.50] },
+        10: { alphas: [0, 0.05, 0.15, 0.20, 0.25, 0.30, 0.35, 0.50, 1.00], labels: ['0 (V4.4基准)', '0.05 (左探针)', '0.15', '0.20 (V4.5冻结)', '0.25', '0.30', '0.35', '0.50', '1.00 (右探针)'], ret: [85.38, 99.83, 99.95, 100.96, 91.57, 88.63, 113.78, 90.44, 79.91], dd: [-12.82, -14.67, -14.67, -13.04, -13.41, -13.41, -14.67, -13.41, -13.98], wr: [66.67, 68.42, 68.42, 71.79, 69.23, 69.23, 71.79, 65.00, 70.00] },
+        30: { alphas: [0, 0.05, 0.15, 0.20, 0.25, 0.30, 0.35, 0.50, 1.00], labels: ['0 (V4.4基准)', '0.05 (左探针)', '0.15', '0.20 (V4.5冻结)', '0.25', '0.30', '0.35', '0.50', '1.00 (右探针)'], ret: [58.87, 71.94, 72.05, 72.22, 64.18, 61.66, 83.21, 62.55, 52.95], dd: [-15.57, -15.69, -15.69, -15.79, -14.61, -14.61, -15.69, -14.61, -17.36], wr: [58.97, 63.16, 63.16, 66.67, 64.10, 64.10, 66.67, 62.50, 62.50] }
+      },
+      D2: {
+        0:  { alphas: [0, 0.05, 0.15, 0.20, 0.25, 0.30, 0.35, 0.50, 1.00], labels: ['0 (V4.4基准)', '0.05 (左探针)', '0.15', '0.20 (V4.5冻结)', '0.25', '0.30', '0.35', '0.50', '1.00 (右探针)'], ret: [56.57, 92.42, 90.74, 90.74, 91.37, 88.44, 76.22, 83.55, 95.41], dd: [-16.58, -15.34, -15.34, -15.34, -15.34, -15.34, -15.34, -11.33, -11.33], wr: [66.67, 71.79, 71.79, 71.79, 71.79, 71.79, 71.79, 69.23, 74.36] },
+        10: { alphas: [0, 0.05, 0.15, 0.20, 0.25, 0.30, 0.35, 0.50, 1.00], labels: ['0 (V4.4基准)', '0.05 (左探针)', '0.15', '0.20 (V4.5冻结)', '0.25', '0.30', '0.35', '0.50', '1.00 (右探针)'], ret: [44.96, 78.16, 76.60, 76.60, 77.18, 74.47, 63.16, 69.94, 80.56], dd: [-17.98, -15.76, -15.76, -15.76, -15.76, -15.76, -15.76, -11.86, -11.86], wr: [64.10, 71.79, 71.79, 71.79, 71.79, 71.79, 71.79, 69.23, 74.36] },
+        30: { alphas: [0, 0.05, 0.15, 0.20, 0.25, 0.30, 0.35, 0.50, 1.00], labels: ['0 (V4.4基准)', '0.05 (左探针)', '0.15', '0.20 (V4.5冻结)', '0.25', '0.30', '0.35', '0.50', '1.00 (右探针)'], ret: [24.23, 52.68, 51.35, 51.35, 51.85, 49.52, 39.83, 45.64, 54.13], dd: [-20.73, -16.60, -16.60, -16.60, -16.60, -16.60, -16.60, -12.91, -12.91], wr: [58.97, 66.67, 64.10, 64.10, 64.10, 64.10, 64.10, 64.10, 69.23] }
       }
     };
 
     const RESULT_TABLES = {
       MWIN: [
-        { tr: 'D2 双锚', name: 'BASE (原冻结基准)', ret: '+44.96%', dd: '-17.98%', dret: '0.00pp', ddd: '0.00pp', exp: '65.15%', note: '研究主基线参照' },
-        { tr: 'D2 双锚', name: 'B1_MICRO_035 (五分钟微结构中心)', ret: '+70.29%', dd: '-15.76%', dret: '+25.33pp', ddd: '+2.22pp', exp: '66.39%', note: '5/5相位胜出，全5档连贯过线（头号升级候选）', hi: true },
-        { tr: 'D2 双锚', name: 'B2_QUAD (四象限二值硬置后)', ret: '+42.47%', dd: '-18.13%', dret: '-2.48pp', ddd: '-0.15pp', exp: '65.15%', note: '硬切分劣于连续质量乘子（否决）' },
-        { tr: 'D2 双锚', name: 'A1_CONT (慢轨连续敞口缩放)', ret: '+18.95%', dd: '-8.92%', dret: '-26.01pp', ddd: '+9.06pp', exp: '31.58%', note: '输同敞口固定对照 (+21.39%)，仅留影子观察' },
-        { tr: 'D2 双锚', name: 'A2_GATE_035 (慢轨离散换仓门控)', ret: '+27.75%', dd: '-14.19%', dret: '-17.21pp', ddd: '+3.79pp', exp: '50.63%', note: '与既有闸门发生 L1 功能挤占（否决）' },
-        { tr: 'D3 三锚', name: 'BASE (原冻结基准)', ret: '+85.38%', dd: '-12.82%', dret: '0.00pp', ddd: '0.00pp', exp: '72.08%', note: '精确复现 V4.4 校验锚 (+85.38%)' },
-        { tr: 'D3 三锚', name: 'B1_MICRO_020 (微结构温和邻域)', ret: '+94.87%', dd: '-12.00%', dret: '+9.50pp', ddd: '+0.83pp', exp: '71.67%', note: '5/5相位胜出，卡玛比率升至 8.28', hi: true },
-        { tr: 'D3 三锚', name: 'B1_MICRO_035 (五分钟微结构中心)', ret: '+99.59%', dd: '-14.67%', dret: '+14.22pp', ddd: '-1.84pp', exp: '72.08%', note: '5/5相位胜出，收益最高但回撤略超 -1pp 线', hi: true },
-        { tr: 'D3 三锚', name: 'A1_CONT (慢轨连续敞口缩放)', ret: '+21.87%', dd: '-7.07%', dret: '-63.51pp', ddd: '+5.75pp', exp: '34.39%', note: '主升期踏空，输同敞口对照 (+36.25%)' },
-        { tr: 'D3 三锚', name: 'A2_GATE_035 (慢轨离散换仓门控)', ret: '+30.91%', dd: '-12.82%', dret: '-54.46pp', ddd: '+0.00pp', exp: '57.98%', note: '0/5相位为正，判 HARMFUL（否决）' }
+        { tr: 'D3 三锚', name: 'V4.4 BASE (MWIN, 0.00)', ret: '+85.38%', dd: '-12.82%', dret: '0.00pp', ddd: '0.00pp', exp: '胜率 66.67%', note: '2025-09-22至2026-09-18 五相位中位校验锚' },
+        { tr: 'D3 三锚', name: 'V4.5 FROZEN (MWIN, alpha=0.20)', ret: '+100.96%', dd: '-13.04%', dret: '+15.58pp', ddd: '-0.22pp', exp: '胜率 71.79%', note: '5/5相位胜出，夏普由 2.08 升至 2.34（生产冻结）', hi: true },
+        { tr: 'D3 三锚', name: 'V4.4 BASE (FULL, 0.00)', ret: '+220.25%', dd: '-12.82%', dret: '0.00pp', ddd: '0.00pp', exp: '胜率 64.86%', note: '2025-01-02至2026-09-18 完整周期五相位中位' },
+        { tr: 'D3 三锚', name: 'V4.5 FROZEN (FULL, alpha=0.20)', ret: '+247.17%', dd: '-13.04%', dret: '+26.92pp', ddd: '-0.22pp', exp: '胜率 67.57%', note: '5/5相位胜出，夏普由 2.37 升至 2.53（生产冻结）', hi: true },
+        { tr: 'D2 双锚', name: 'V4.4 BASE (MWIN, 0.00)', ret: '+44.96%', dd: '-17.98%', dret: '0.00pp', ddd: '0.00pp', exp: '胜率 64.10%', note: '双锚并行纸面轨 MWIN 基准' },
+        { tr: 'D2 双锚', name: 'V4.5 FROZEN (MWIN, alpha=0.20)', ret: '+76.60%', dd: '-15.76%', dret: '+31.64pp', ddd: '+2.22pp', exp: '胜率 71.79%', note: '5/5相位胜出，卡玛比率由 2.60 升至 5.08', hi: true },
+        { tr: 'D2 双锚', name: 'V4.4 BASE (FULL, 0.00)', ret: '+132.05%', dd: '-17.98%', dret: '0.00pp', ddd: '0.00pp', exp: '胜率 68.06%', note: '双锚并行纸面轨 FULL 基准' },
+        { tr: 'D2 双锚', name: 'V4.5 FROZEN (FULL, alpha=0.20)', ret: '+182.70%', dd: '-15.76%', dret: '+50.65pp', ddd: '+2.22pp', exp: '胜率 72.22%', note: '5/5相位胜出，夏普由 1.82 升至 2.22', hi: true },
+        { tr: 'C1 深证', name: 'V4.5 FROZEN (FULL, alpha=0.20)', ret: '+151.09%', dd: '-15.03%', dret: '+19.23pp', ddd: '-0.41pp', exp: '5/5 胜出', note: '固定深证成指单锚对照轨同向改善' }
       ],
       ABL: [
-        { tr: 'D3 三锚', name: 'PAD_ONLY (仅帕金森安全垫)', ret: '+82.54%', dd: '-14.19%', dret: '-2.83pp', ddd: '-1.37pp', exp: '3+ / 1-', note: '高弹性池自身振幅充足，安全垫无独立正贡献' },
-        { tr: 'D3 三锚', name: 'TOX_ONLY_020 (仅毒流折扣 0.20)', ret: '+100.96%', dd: '-13.04%', dret: '+15.58pp', ddd: '-0.22pp', exp: '6+ / 3-', note: '单因子更纯粹，5/5相位胜出且样本外 +0.47pp', hi: true },
-        { tr: 'D3 三锚', name: 'TOX_ONLY_035 (仅毒流折扣 0.35)', ret: '+113.78%', dd: '-14.67%', dret: '+28.40pp', ddd: '-1.84pp', exp: '5+ / 6-', note: '单因子收益最高，证实毒流项是跨轨核心驱动', hi: true },
-        { tr: 'D2 双锚', name: 'PAD_ONLY (仅帕金森安全垫)', ret: '+59.32%', dd: '-17.98%', dret: '+14.36pp', ddd: '+0.00pp', exp: '4+ / 1-', note: '双锚池内安全垫独立有效，过滤低振幅磨损' },
-        { tr: 'D2 双锚', name: 'TOX_ONLY_020 (仅毒流折扣 0.20)', ret: '+76.60%', dd: '-15.76%', dret: '+31.64pp', ddd: '+2.22pp', exp: '6+ / 3-', note: '5/5相位胜出，贡献全部样本外 +2.05pp 超额', hi: true },
-        { tr: 'D2 双锚', name: 'B1_MICRO_020 (双项组合 0.20)', ret: '+94.38%', dd: '-15.76%', dret: '+49.42pp', ddd: '+2.22pp', exp: '8+ / 2-', note: '双因子协同最优，最大单月贡献仅占 39.2%', hi: true }
+        { tr: 'D3 三锚', name: 'T1_TOX_020 (V4.5 仅毒流 0.20)', ret: '+100.96%', dd: '-13.04%', dret: '+15.58pp', ddd: '-0.22pp', exp: '6+ / 3-', note: '0.05~0.50连续7档5/5胜出，最简胜出方案', hi: true },
+        { tr: 'D3 三锚', name: 'T1_TOX_025 (V4.5 邻域 0.25)', ret: '+91.57%', dd: '-13.41%', dret: '+6.19pp', ddd: '-0.59pp', exp: '5+ / 5-', note: '0.20~0.30平坦宽平台，排除 L2 孤峰', hi: true },
+        { tr: 'D3 三锚', name: 'T2A_CONC_035 (末6根突刺集中度)', ret: '+80.84%', dd: '-12.82%', dret: '-4.53pp', ddd: '0.00pp', exp: '0+ / 1-', note: '尾盘放量守高代表成分股共识，惩罚有害（证伪）' },
+        { tr: 'D3 三锚', name: 'T2B_SLOPE_020 (尾盘急拉斜率偏离)', ret: '+77.07%', dd: '-13.96%', dret: '-8.31pp', ddd: '-1.14pp', exp: '0+ / 3-', note: '0/5相位胜出，证实纯防拉尾盘方向错误（证伪）' },
+        { tr: 'D3 三锚', name: 'T3_B1_PAD_TOX_025 (安全垫+毒流)', ret: '+82.72%', dd: '-13.41%', dret: '-2.66pp', ddd: '-0.59pp', exp: '6+ / 4-', note: '安全垫在 D3 0.25~0.30 档引发负超额凹坑（弃用）' },
+        { tr: 'D2 双锚', name: 'T1_TOX_020 (V4.5 仅毒流 0.20)', ret: '+76.60%', dd: '-15.76%', dret: '+31.64pp', ddd: '+2.22pp', exp: '6+ / 3-', note: '5/5相位胜出，贡献全部样本外 +2.05pp 改善', hi: true },
+        { tr: 'D2 双锚', name: 'T2A_CONC_020 (末6根突刺集中度)', ret: '+41.70%', dd: '-19.83%', dret: '-3.26pp', ddd: '-1.85pp', exp: '0+ / 1-', note: '0/5相位胜出，双锚轨同样证伪急拉惩罚' }
       ],
       OOS: [
-        { tr: 'D3 三锚', name: 'BASE (生产主轨官方账本)', ret: '-14.84%', dd: '-21.39%', dret: '0.00pp', ddd: '0.00pp', exp: '47.46%', note: '2026-09-29 至 2026-12-25 震荡退潮期基线' },
-        { tr: 'D3 三锚', name: 'B1_MICRO_035 (五分钟微结构中心)', ret: '-14.37%', dd: '-20.95%', dret: '+0.47pp', ddd: '+0.44pp', exp: '47.46%', note: '11-05至11-10将国家大基金持股换为光刻机', hi: true },
-        { tr: 'D3 三锚', name: 'A1_CONT (慢轨连续敞口影子)', ret: '-5.37%', dd: '-9.28%', dret: '+9.47pp', ddd: '+12.11pp', exp: '19.41%', note: '规避踏空比 1.68 (>1.50)，跑赢同敞口固定对照', hi: true },
-        { tr: 'D3 三锚', name: 'AB_A1_B1_035 (双层正交组合)', ret: '-5.22%', dd: '-9.04%', dret: '+9.62pp', ddd: '+12.36pp', exp: '19.41%', note: '退潮期保护最强，适合作为影子风险看板', hi: true },
-        { tr: 'D2 双锚', name: 'BASE (并行纸面轨官方账本)', ret: '-18.74%', dd: '-21.58%', dret: '0.00pp', ddd: '0.00pp', exp: '52.54%', note: '2026-09-29 至 2026-12-25 官方并行纸面基线' },
-        { tr: 'D2 双锚', name: 'B1_MICRO_035 (五分钟微结构中心)', ret: '-16.69%', dd: '-19.59%', dret: '+2.05pp', ddd: '+1.99pp', exp: '52.54%', note: '3段持仓换入光刻机、英伟达概念与数字货币', hi: true },
-        { tr: 'D2 双锚', name: 'A1_CONT (慢轨连续敞口影子)', ret: '-7.75%', dd: '-9.80%', dret: '+11.00pp', ddd: '+11.78pp', exp: '22.02%', note: '规避踏空比 1.90 (>1.50)，跑赢同敞口固定对照', hi: true },
-        { tr: 'D2 双锚', name: 'AB_A1_B1_035 (双层正交组合)', ret: '-6.88%', dd: '-8.86%', dret: '+11.86pp', ddd: '+12.72pp', exp: '22.02%', note: '双层协同将回撤压至 -8.86%', hi: true }
+        { tr: 'D3 三锚', name: 'V4.4 归档账本 (alpha=0.00)', ret: '-14.84%', dd: '-21.39%', dret: '0.00pp', ddd: '0.00pp', exp: '敞口 47.46%', note: '已备份至 outputs/oos_archive_v44/' },
+        { tr: 'D3 三锚', name: 'V4.5 官方账本 (alpha=0.20)', ret: '-14.37%', dd: '-20.95%', dret: '+0.47pp', ddd: '+0.44pp', exp: '敞口 47.46%', note: '11-05至11-10换入光刻机，L7四价降级 0 次', hi: true },
+        { tr: 'D2 双锚', name: 'V4.4 归档账本 (alpha=0.00)', ret: '-18.74%', dd: '-21.58%', dret: '0.00pp', ddd: '0.00pp', exp: '敞口 52.54%', note: '已备份至 outputs/oos_archive_v44/' },
+        { tr: 'D2 双锚', name: 'V4.5 官方账本 (alpha=0.20)', ret: '-16.69%', dd: '-19.59%', dret: '+2.05pp', ddd: '+1.99pp', exp: '敞口 52.54%', note: '3段持仓换入光刻机、英伟达概念与数字货币', hi: true },
+        { tr: 'C1 / A9 / B13', name: 'V4.5 对照轨 (alpha=0.20)', ret: '-8.66%', dd: '-12.96%', dret: '+0.50pp', ddd: '+0.48pp', exp: 'A9 +1.48pp', note: 'C1 +0.50pp、A9 +1.48pp、B13 +0.59pp 同向改善', hi: true },
+        { tr: 'D3 三锚', name: 'A1_CONT (慢轨连续敞口影子)', ret: '-5.37%', dd: '-9.28%', dret: '+9.47pp', ddd: '+12.11pp', exp: '敞口 19.41%', note: '规避踏空比 1.68 (>1.50)，仅留影子风险预警' },
+        { tr: 'D2 双锚', name: 'A1_CONT (慢轨连续敞口影子)', ret: '-7.75%', dd: '-9.80%', dret: '+11.00pp', ddd: '+11.78pp', exp: '敞口 22.02%', note: '规避踏空比 1.90 (>1.50)，仅留影子风险预警' }
       ]
     };
 
     const GLOSSARY = [
-      { cat: '标的与轨道', term: '锚（Anchor）与领先指数（Leader）', desc: '锚是计算概念上涨共振所参照的指数；领先指数是当日池内近 10 日复合动量最强、承载 3 日正收益闸门与半衰期回撤定档的指数。在现行动选锚方案中当日领先指数同时充当锚，但两者概念不可混同（例如单锚对照轨中锚固定不变）。', avoid: '易混辨析：锚 ≠ 领先指数；禁用不指明候选池的笼统称呼。' },
-      { cat: '标的与轨道', term: '三锚动选（D3）与双锚并行轨（D2）', desc: '生产主轨 D3 每日在深证成指（399001.SZ）、国证2000（399303.SZ）、科创50（000688.SH）三指数中按近 10 日动量选锚；生产并行纸面轨 D2 在深证成指与中证1000（000852.SH）双指数中选锚，跨牛熊周期稳健性更优，用作研究主基线。', avoid: '易混辨析：两轨净值与持仓完全独立，不代表资金对半分仓；切换主轨须人工裁决。' },
-      { cat: '标的与轨道', term: '概念指数（Concept）与标的全集', desc: '同花顺概念指数（885xxx.TI / 886xxx.TI 段）是策略唯一持仓候选标的全集。概念指数本身不可直接下单交易，回测中的基点成本是统一压力假设；且概念目录基于存活快照回填，存在幸存者偏差。', avoid: '易混辨析：概念指数 ≠ 概念个股；标的全集须指明覆盖范围与资格规则。' },
-      { cat: '标的与轨道', term: '退役指数（700050.TI / 932000.CSI）', desc: '微盘股（700050.TI）与中证2000（932000.CSI）因高频接口永久无五分钟行情覆盖，已明令退役并由 config.assert_no_retired 在所有新实验入口硬性拦截；仅历史冻结样本外对照轨 A9/B13 为复现保留。', avoid: '纪律红线：任何新实验或桥文件严禁纳入这两只退役代码。' },
-      { cat: '信号与执行', term: '上涨共振（Resonance）公式', desc: '衡量概念与锚在 10 日观察窗内共同上涨的质量：同步率 = 锚上涨日中概念同步上涨的指数衰减加权比例；捕获率 = 全窗概念正收益加权和 ÷ 锚正收益加权和；最终得分 = 同步率 × √clip(捕获率, 0, 2)。', avoid: '原理要点：捕获率截断在 2 倍再开方，既奖励高弹性主线，又抑制极端单日暴涨异常值。' },
-      { cat: '信号与执行', term: '半衰期（Half-life）与最短持有参数（min_hold）', desc: '半衰期控制 10 日共振窗内历史观察值权重减半所需的交易日数（w = 0.5^(age/h)），按领先指数近 10 日最大回撤分 5/3/2 日三档；min_hold（默认 3）规定成交满 3 个完整收益日收盘后才首次按排名检查换仓。', avoid: '高频误区：半衰期是信号衰减尺度，绝不规定持仓天数；min_hold 期间仍每日检查 5% 止损。' },
-      { cat: '信号与执行', term: '闸门（Gate）与前三名续持缓冲', desc: '闸门要求领先指数近 3 日复合收益 > 0，否则当日候选榜为空（空仓不买；持仓若未满 min_hold 且未止损则继续持有，满期则退至现金）。前三名续持缓冲指单一持仓概念仍在最终榜前 3 名即续持，减少频繁换仓损耗。', avoid: '高频误区：前三名续持缓冲 ≠ 同时持有三只概念；闸门失败 ≠ 当日无条件立刻清仓。' },
-      { cat: '信号与执行', term: '分钟重排（Minute Re-rank）与 V4.4 次日开盘执行', desc: '信号日 T 收盘后，取日线前 5 名概念，用截至当日收盘最近 24 根五分钟收盘价计算无衰减分钟上涨共振重排，生成滞后指令并于下一交易日 T+1 开盘价成交（卖出旧仓保留隔夜收益，新仓从 T+1 开盘至收盘计首日收益）。', avoid: '易混辨析：分钟重排是收盘后的候选排序层 ≠ 分钟执行层（盘中止损等盘中动作）。' },
-      { cat: 'T0微结构与情绪门控', term: '五分钟微结构质量乘子重排（B1_MICRO）', desc: '借鉴日内回转（T0）微结构理论与 G 系连续边际定价，在 post_rank 钩子中用“帕金森极值波动率安全垫 × (1 − alpha_micro × 尾盘诱多回落毒流项)”修正五分钟得分，有效剔除单边冲高跳水与无波动磨损概念。', avoid: '实证结论：连续乘子在 D2 与 D3 样本内外均优于四象限二值硬开关（B2_QUAD）。' },
-      { cat: 'T0微结构与情绪门控', term: '帕金森波动率（Parkinson）与走势效率（ER / CHOP）', desc: '帕金森波动率利用五分钟或一分钟高低极值对数平方估算日内真实振幅，衡量能否覆盖双边交易摩擦；考夫曼效率比 ER = |净位移|/逐柱位移和（趋 1 为强单边），震荡指数 CHOP > 61.8 为无趋势震荡、< 38.2 为强单边。', avoid: '微结构直觉：单边急拉后从高点大幅回落代表知情卖盘派发（逆向选择毒流），次日开盘接盘赔率极差。' },
-      { cat: 'T0微结构与情绪门控', term: '统计跳跃模型（CJM / SJM）与跳跃罚项（jump_penalty）', desc: '相比传统隐马尔可夫模型（HMM）易受单日噪声扰动高频闪烁，统计跳跃模型在聚类目标中引入时序转移代价 jump_penalty，仅当切换状态的累计似然收益超过该门槛时才切换；稀疏版 SJM 还能自动筛选高判别力特征。', avoid: '防泄漏红线：实盘与回测严禁使用全样本平滑（predict_proba）或维特比解码，只能用因果前向滤波。' },
-      { cat: 'T0微结构与情绪门控', term: '短线情绪五维特征与恐慌出清解耦', desc: '在剔除风险警示股（ST）、北交所与上市未满 5 日新股后提取：涨跌停净生态、炸板率与均值减中位数剪刀差、昨涨停溢价与连板晋级、均线广度与量能分位、大小市值与前 5% 成交拥挤度，成功把“高潮分歧退潮（后 20 日均跌）”与“极高波恐慌出清（后 20 日均涨 +6%）”彻底剥离。', avoid: '关键教训：千股跌停恐慌极值日是反弹观察态，绝不能滞后砍仓至地板。' },
-      { cat: 'T0微结构与情绪门控', term: '信息熵折扣、快降慢升滞回与影子模式纸面验证', desc: '用状态概率的归一化香农熵度量模型分歧，高分歧时自动打折目标资金敞口；风险恶化超 1% 立即按高系数（0.75）快降保命，企稳修复须越过 5% 死区并连续确认 2 日才按低系数（0.25）慢升。影子模式纸面验证只读记录反事实归因，不改写冻结生产指令。', avoid: '实证权衡：慢轨连续敞口在 2026Q4 退潮期避险显著（规避踏空比 >1.68），但牛市主升期易踏空，故坚守影子风险预警定位。' },
-      { cat: '验证纪律与七定律', term: '定律 L1（快慢功能挤占）与 L2（孤峰必伪）', desc: 'L1：新风控或加速组件若与栈内既有机制（3 日闸门、领先半衰期、5% 止损）抢同一功能必败，增益只来自正交信息（如当日尾盘五分钟微结构）。L2：参数网格上单点亮眼而相邻格点塌陷的“孤峰”必属过拟合伪增益，必须配左右边缘探针检验连贯性。', avoid: '本轮印证：离散情绪门控 A2_GATE 与既有闸门挤占而全线负增益；B1_MICRO 在 D2 五档连贯全正通过 L2。' },
-      { cat: '验证纪律与七定律', term: '定律 L3（样本内上界）与 L4（天然免疫大杂烩）', desc: 'L3：存活概念目录越宽、筛选网格越多，样本内最高数字越虚，一切样本内回测只能按“上界”解读而非未来可实现收益。L4：成分股超 200 只的宽基化大杂烩概念同步率与捕获率天然平庸，进不了前五名，无需人工剔除。', avoid: '合规要求：所有收益报告必须注明不可直接交易、统一成本假设与幸存者偏差。' },
-      { cat: '验证纪律与七定律', term: '定律 L5（池与组件交互）、L6（领先基准）与 L7（降级预注册）', desc: 'L5：组件效果随锚池与执行栈变化，绝无免费跨栈迁移（如 B1_MICRO 在 D2 全档过线、在 D3 高弹性池仅温和带过线）。L6：概念跟随的是当日领先指数而非全A。L7：任何缺数回退必须事先注册并精确计数上报（禁止临时静默填补）。', avoid: '易混辨析：预注册回退叫“降级（Fallback）”；未注册的临时修补不得混称降级。' }
+      { cat: '标的与轨道', term: '锚（Anchor）与领先指数（Leader）', desc: '锚是计算概念上涨共振所参照的指数。领先指数是当日池内近 10 日动量最强的指数。领先指数承载 3 日正收益闸门与半衰期回撤定档。动选锚方案中领先指数兼任锚，但两者概念不可混同。', avoid: '易混辨析：锚 ≠ 领先指数；禁用不指明候选池的笼统称呼。' },
+      { cat: '标的与轨道', term: '三锚动选（D3）与双锚并行轨（D2）', desc: '生产主轨 D3 在深证成指、国证2000、科创50三指数中按近 10 日动量选锚。并行纸面轨 D2 在深证成指与中证1000双指数中按同规则选锚。D2 跨牛熊周期稳健性更优，同时承担研究主基线职责。', avoid: '易混辨析：两轨净值与持仓完全独立，不代表资金对半分仓；切换主轨须人工裁决。' },
+      { cat: '标的与轨道', term: '概念指数（Concept）与标的全集', desc: '同花顺概念指数（885xxx.TI / 886xxx.TI 段）是唯一持仓候选标的全集。概念指数不可直接交易，基点成本仅为统一压力假设。概念目录基于存活快照回填，存在幸存者偏差。', avoid: '易混辨析：概念指数 ≠ 概念个股；标的全集须指明覆盖范围与资格规则。' },
+      { cat: '标的与轨道', term: '退役指数（700050.TI / 932000.CSI）', desc: '微盘股（700050.TI）与中证2000（932000.CSI）永久无高频五分钟行情。两代码已退役，由 config.assert_no_retired（退役拦截断言）硬性阻断。仅历史冻结样本外（OOS）对照轨 A9（九池）与 B13（十三池）保留复现例外。', avoid: '纪律红线：任何新实验或桥文件严禁纳入这两只退役代码。' },
+      { cat: '信号与执行', term: '上涨共振（Resonance）公式', desc: '该指标衡量概念与锚在 10 日窗内共同上涨的质量。同步率是锚上涨日中概念同步上涨的衰减加权比例。捕获率是概念正收益加权和除以锚正收益加权和。最终得分等于同步率乘以截断在 0 至 2 的捕获率平方根。', avoid: '原理要点：捕获率截断在 2 倍再开方，奖励高弹性主线并抑制单日极端异常值。' },
+      { cat: '信号与执行', term: '半衰期（Half-life）与最短持有参数（min_hold）', desc: '半衰期控制 10 日窗内历史权重减半所需的交易日数。引擎按领先指数近 10 日最大回撤分 5/3/2 日三档。min_hold（默认 3）规定满 3 个收益日收盘才首次按排名检查换仓。', avoid: '高频误区：半衰期是信号衰减尺度，绝不规定持仓天数；min_hold 期间仍每日查 5% 止损。' },
+      { cat: '信号与执行', term: '闸门（Gate）与前三名续持缓冲', desc: '闸门要求领先指数近 3 日复合收益大于零，否则当日候选榜为空。空仓不买；未满 min_hold 且未止损则续持，满期则退至现金。前三名续持缓冲指单一持仓仍在最终榜前 3 名即续持。', avoid: '高频误区：前三名续持缓冲 ≠ 同时持有三只概念；闸门失败 ≠ 当日无条件清仓。' },
+      { cat: '信号与执行', term: '分钟重排（Minute Re-rank）与 V4.5 开盘执行', desc: '信号日 T 收盘后，引擎取日线前 5 名概念做尾盘重排。V4.5 先算最近 24 根五分钟收盘共振分，再乘尾盘毒流线性折扣。滞后指令在下一交易日 T+1 开盘价成交，旧仓保留隔夜收益。', avoid: '易混辨析：分钟重排是收盘后的候选排序层 ≠ 分钟执行层（盘中止损等动作）。' },
+      { cat: 'T0微结构与情绪门控', term: 'V4.5 尾盘毒流折扣权重（micro_toxic_alpha）', desc: 'V4.5 生产冻结参数（引擎默认 0.0 关闭，运行层冻结为 0.20）。公式按 1 − 0.20 × toxic_pullback 对单边冲高后尾盘跳水的概念打折。四价缺失时触发定律七（L7）minute_ohlc_fallback 回退原分钟榜。', avoid: '选型结论：单参数 T1_TOX_020 在 0.05~0.50 连续 7 档全胜；急拉尾盘守高（tail_rush）已证伪。' },
+      { cat: 'T0微结构与情绪门控', term: '帕金森波动率（Parkinson）与走势效率（ER / CHOP）', desc: '帕金森波动率用五分钟高低极值对数平方估算真实振幅，检验成本覆盖力。考夫曼效率比（ER）等于净位移绝对值除以逐柱位移和。震荡指数（CHOP）高于 61.8 代表震荡，低于 38.2 代表强单边。', avoid: '微结构直觉：单边急拉后大幅回落代表知情卖盘派发，次日开盘接盘赔率极差。' },
+      { cat: 'T0微结构与情绪门控', term: '统计跳跃模型（CJM / SJM）与跳跃罚项（jump_penalty）', desc: '传统隐马尔可夫模型（HMM）易受单日噪声扰动而高频闪烁。统计跳跃模型引入跳跃罚项 jump_penalty（状态转移代价）抑制无效切换。稀疏版 SJM 还能自动对多维特征做稀疏加权筛选。', avoid: '防泄漏红线：严禁使用全样本平滑函数（predict_proba）或维特比解码，只能用因果前向滤波。' },
+      { cat: 'T0微结构与情绪门控', term: '短线情绪五维特征与恐慌出清解耦', desc: '特征计算先剔除风险警示股（ST）、北交所与未满 5 日新股。五维特征涵盖涨跌停生态、炸板剪刀差、连板溢价、量能广度与成交拥挤度。该体系把高潮分歧退潮与极高波恐慌出清反弹彻底剥离。', avoid: '关键教训：千股跌停恐慌极值日是反弹观察态，绝不能滞后砍仓至地板。' },
+      { cat: 'T0微结构与情绪门控', term: '信息熵折扣、快降慢升滞回与影子模式纸面验证', desc: '引擎用状态概率的归一化香农熵度量分歧，高分歧时打折目标资金敞口。风险恶化超 1% 立即按 0.75 高系数快降；修复须越 5% 死区并确认 2 日才按 0.25 慢升。影子模式纸面验证只读记录反事实归因，不改写冻结生产指令。', avoid: '实证权衡：慢轨连续敞口在 2026Q4 退潮期规避踏空比超 1.68；因主升期易踏空，保留影子预警定位。' },
+      { cat: '验证纪律与七定律', term: '定律 L1（快慢功能挤占）与 L2（孤峰必伪）', desc: '定律一（L1）指出新组件若与 3 日闸门、半衰期或 5% 止损抢功能必败。真正增益只来自正交信息（如当日尾盘五分钟微结构）。定律二（L2）指出单点亮眼而邻格塌陷的孤峰必属伪增益，须设边缘探针。', avoid: '本轮印证：离散门控 A2_GATE 因 L1 挤占全线负增益；B1_MICRO 在 D2 五档连贯通过 L2。' },
+      { cat: '验证纪律与七定律', term: '定律 L3（样本内上界）与 L4（天然免疫大杂烩）', desc: '定律三（L3）指出候选越宽、网格越多，样本内最高数字越虚。一切样本内回测只能按上界解读，绝非未来可实现收益。定律四（L4）指出超 200 只成分股的大杂烩概念得分平庸，天然进不了前五名。', avoid: '合规要求：所有收益报告必须注明不可直接交易、统一成本假设与幸存者偏差。' },
+      { cat: '验证纪律与七定律', term: '定律 L5（池与组件交互）、L6（领先基准）与 L7（降级预注册）', desc: '定律五（L5）指出组件效果随锚池与执行栈变化，绝无免费跨栈迁移。定律六（L6）指出概念跟随当日领先指数而非同花顺全A。定律七（L7）要求缺数回退必须事先注册并精确计数上报。', avoid: '易混辨析：预注册回退叫降级（Fallback）；未注册的临时修补不得混称降级。' }
     ];
 
     let currentSim = 'micro';
@@ -382,8 +399,9 @@
       const baseRet = d.ret[0], curRet = d.ret[idx], dRet = (curRet - baseRet).toFixed(2);
       const baseDd = d.dd[0], curDd = d.dd[idx], dDd = (curDd - baseDd).toFixed(2);
 
+      const deltaStr = (curRet - baseRet >= 0 ? '+' : '') + dRet;
       document.getElementById('hero-conclusion').innerHTML =
-        `在单边 <code>${cost}bp</code> 成本、5 相位中位、2025-09-22 至 2026-09-18 分钟子窗（<code>MWIN</code>）样本内上界口径下，<code>${track}</code> 轨配置 <code>alpha_micro=${d.alphas[idx].toFixed(2)}</code> 时总收益为 <b>+${curRet.toFixed(2)}%</b>（相对无改动基准 +${baseRet.toFixed(2)}% 变化 <b>${dRet >= 0 ? '+' : ''}${dRet}pp</b>），最大回撤为 <b>${curDd.toFixed(2)}%</b>。`;
+        `<code>${track}</code>在<code>${cost}bp</code>、5相位中位的<code>MWIN</code>样本内上界收益<b>+${curRet.toFixed(2)}%</b>（差<b>${deltaStr}pp</b>）。当前设<code>micro_toxic_alpha=${d.alphas[idx].toFixed(2)}</code>，回撤<b>${curDd.toFixed(2)}%</b>。<code>MWIN</code>窗为2025-09-22至2026-09-18，V4.4基准为+${baseRet.toFixed(2)}%。`;
 
       const fg = cssVar('--fg', '#0f172a'), muted = cssVar('--muted', '#64748b');
       const border = cssVar('--border', '#cbd5e1'), primary = cssVar('--primary', '#2563eb');
@@ -416,10 +434,10 @@
         <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:540px;height:auto;">
           ${gridSvg}
           <line x1="${padL}" y1="${baseY}" x2="${W - padR}" y2="${baseY}" stroke="${warn}" stroke-width="1.5" stroke-dasharray="5,4" />
-          <text x="${W - padR - 4}" y="${baseY - 6}" text-anchor="end" font-size="12" fill="${warn}">原冻结基准 +${baseRet.toFixed(2)}%</text>
+          <text x="${padL - 4}" y="${baseY - 6}" text-anchor="start" font-size="12" fill="${warn}">V4.4 基准 +${baseRet.toFixed(2)}%</text>
           <polyline fill="none" stroke="${primary}" stroke-width="2.5" points="${pts}" />
           ${dotsSvg}
-          <text x="${padL + plotW / 2}" y="${H - 1}" text-anchor="middle" font-size="12" fill="${muted}">毒流折扣权重 alpha_micro（0.05 与 1.00 为左右边缘探针，0.35 为预注册中心档）</text>
+          <text x="${padL + plotW / 2}" y="${H - 1}" text-anchor="middle" font-size="12" fill="${muted}">尾盘毒流折扣权重 micro_toxic_alpha（0.20 为 V4.5 生产冻结档，0.05 与 1.00 为左右探针）</text>
         </svg>`;
 
       document.getElementById('sim-readout').innerHTML =
@@ -444,7 +462,7 @@
       const score = sync * Math.sqrt(clippedCap);
 
       document.getElementById('hero-conclusion').innerHTML =
-        `当领先指数近 10 日路径最大回撤为 <b>${dd.toFixed(1)}%</b> 时，引擎自动定档半衰期 <code>half_life=${hl}</code> 日（${tierText}），在同步率 <code>${sync.toFixed(2)}</code> 与捕获率 <code>${cap.toFixed(2)}</code>（截断上限 2.00）下，最终上涨共振得分为 <b>${score.toFixed(4)}</b>。`;
+        `领先指数近10日最大回撤为<b>${dd.toFixed(1)}%</b>时，引擎定档半衰期<code>half_life=${hl}</code>日。在同步率<code>${sync.toFixed(2)}</code>与捕获率<code>${cap.toFixed(2)}</code>（上限2.00）下，上涨共振得分为<b>${score.toFixed(4)}</b>。`;
 
       const weights = [];
       for (let t = 0; t < 10; t++) {
@@ -528,7 +546,7 @@
       });
 
       document.getElementById('hero-conclusion').innerHTML =
-        `在 14 日典型退潮与假反抽压力情景下，信息熵折扣（<code>gamma=${gamma.toFixed(2)}</code>）与快降慢升滞回（<code>tau_down=${tauDown.toFixed(2)}</code>、企稳确认 <code>${confDays}</code> 日）在 D8 单日假反抽日将有效资金敞口锁在 <b>${caps[7].toFixed(1)}%</b>，避免高位追涨挨套。`;
+        `14日退潮情景设熵折扣<code>gamma=${gamma.toFixed(2)}</code>、快降<code>tau_down=${tauDown.toFixed(2)}</code>、确认<code>${confDays}</code>日。D8单日假反抽时有效资金敞口锁在<b>${caps[7].toFixed(1)}%</b>，避免高位追涨受损。`;
 
       const fg = cssVar('--fg', '#0f172a'), muted = cssVar('--muted', '#64748b');
       const border = cssVar('--border', '#cbd5e1'), primary = cssVar('--primary', '#2563eb'), warn = cssVar('--warning', '#d97706');

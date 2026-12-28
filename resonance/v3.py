@@ -71,6 +71,9 @@ class V3Params:
     # （V3/V4.1 规格）；'leader'=当日领先指数自身（各宽基预计算回撤序列，
     # 按日取领先指数的档位）。
     hl_source: str = "allA"
+    # V4.5 尾盘五分钟微结构重排层：尾盘诱多回落毒流折扣权重（默认 0.0 保持关闭，
+    # 确保 V3/V4.3/V4.4 历史调用与旧测试零回归；V4.5 生产冻结值为 0.20）。
+    micro_toxic_alpha: float = 0.0
 
     def with_(self, **kw) -> "V3Params":
         return replace(self, **kw)
@@ -274,26 +277,169 @@ def up_resonance_scores_np(y: np.ndarray, X: np.ndarray, half_life: float) -> pd
 
 # ---------------------------------------------------------------- 引擎 --
 
-class MinuteBarProvider:
-    """5min bar 收盘供给（V4.1 分钟重排层）。
+def minute_toxic_pullback(
+    o_arr: np.ndarray,
+    h_arr: np.ndarray,
+    l_arr: np.ndarray,
+    c_arr: np.ndarray,
+) -> float | None:
+    """尾盘 24 根五分钟序列的尾盘诱多回落毒流项（V4.5 微结构重排特征）。
 
-    minute_wide：宽表（index=完整 datetime，48 bar/日，bar 结束时刻）。
+    输入同长度开高低收一维数组；任一含非有限值、最低价 <= 0 或最高价 < 最低价时
+    返回 None（由调用方按定律七 L7 触发预注册降级计数）。
+    """
+    n_bars = len(c_arr)
+    if (
+        n_bars < 1
+        or len(o_arr) != n_bars
+        or len(h_arr) != n_bars
+        or len(l_arr) != n_bars
+        or not (
+            np.isfinite(o_arr).all()
+            and np.isfinite(h_arr).all()
+            and np.isfinite(l_arr).all()
+            and np.isfinite(c_arr).all()
+        )
+        or (l_arr <= 0).any()
+        or (h_arr < l_arr).any()
+    ):
+        return None
+    tr = np.empty(n_bars, dtype=float)
+    tr[0] = h_arr[0] - l_arr[0]
+    if n_bars > 1:
+        prev_c = c_arr[:-1]
+        tr[1:] = np.maximum(h_arr[1:], prev_c) - np.minimum(l_arr[1:], prev_c)
+    win_high = float(np.max(h_arr))
+    win_low = float(np.min(l_arr))
+    win_range = win_high - win_low
+    if win_range <= 1e-8 or float(np.sum(tr)) <= win_range or n_bars <= 1:
+        chop = 50.0
+        d_tail = 0.0
+    else:
+        chop = float(100.0 * math.log10(float(np.sum(tr)) / win_range) / math.log10(float(n_bars)))
+        chop = float(np.clip(chop, 0.0, 100.0))
+        d_tail = float(np.clip((win_high - c_arr[-1]) / win_range, 0.0, 1.0))
+    return float(d_tail * max(0.0, 1.0 - chop / 100.0))
+
+
+class MinuteBarProvider:
+    """5min bar 行情供给（V4.1 分钟重排层 + V4.5 尾盘微结构重排层）。
+
+    minute_wide：收盘价宽表（index=完整 datetime，48 bar/日，bar 结束时刻）。
+    open_wide / high_wide / low_wide：可选开高低价宽表（V4.5 尾盘毒流折扣用；
+    缺省 None 时仅提供收盘序列，启用微结构重排时按定律七 L7 触发降级计数）。
     window(code, day, n) → 当日最后 n 根（V4.1 24bar 规格）；
     window_span(code, end_day, n) → 截至 end_day 收盘的最近 n 根（跨日，
-    用户 8 小时=96bar 指令；不足 n 返回空 Series，调用方按降级策略处理）。
-    日切片惰性索引。
+    用户 8 小时=96bar 指令；不足 n 返回空 Series，调用方按降级策略处理）；
+    toxic_pullback_span(code, end_day, n) → (status, toxic_pullback)。
+    日切片与二分检索下标均惰性索引。
     """
 
-    def __init__(self, minute_wide: pd.DataFrame):
+    def __init__(
+        self,
+        minute_wide: pd.DataFrame,
+        open_wide: pd.DataFrame | None = None,
+        high_wide: pd.DataFrame | None = None,
+        low_wide: pd.DataFrame | None = None,
+    ):
+        if not minute_wide.index.is_monotonic_increasing:
+            minute_wide = minute_wide.sort_index()
         self.wide = minute_wide
+        self.open_wide = open_wide
+        self.high_wide = high_wide
+        self.low_wide = low_wide
         self._slices: dict[str, pd.DataFrame] | None = None
         self._day_keys: list[str] | None = None
+        self._fast_ready = False
+        self._col_map: dict[str, int] = {}
+        self._unique_days: list[str] = []
+        self._day_end_rows: list[int] = []
+        self._c_np: np.ndarray | None = None
+        self._o_np: np.ndarray | None = None
+        self._h_np: np.ndarray | None = None
+        self._l_np: np.ndarray | None = None
+        self._valid_rows: list[np.ndarray] = []
+        self._tox_cache: dict[tuple[str, str, int], tuple[str, float | None]] = {}
+
+    @classmethod
+    def from_long(cls, bars_long: pd.DataFrame) -> "MinuteBarProvider":
+        """从五分钟长表 [symbol, datetime, close, (可选 open, high, low)] 构造供给器。"""
+        df = bars_long
+        if not pd.api.types.is_datetime64_any_dtype(df["datetime"]):
+            df = df.copy()
+            df["datetime"] = pd.to_datetime(df["datetime"])
+        close_w = df.pivot(index="datetime", columns="symbol", values="close").sort_index()
+        if {"open", "high", "low"}.issubset(df.columns):
+            open_w = df.pivot(index="datetime", columns="symbol", values="open").reindex_like(close_w)
+            high_w = df.pivot(index="datetime", columns="symbol", values="high").reindex_like(close_w)
+            low_w = df.pivot(index="datetime", columns="symbol", values="low").reindex_like(close_w)
+            return cls(close_w, open_wide=open_w, high_wide=high_w, low_wide=low_w)
+        return cls(close_w)
 
     def _ensure_slices(self) -> None:
         if self._slices is None:
             idx = self.wide.index
             self._slices = {str(k.date()): g for k, g in self.wide.groupby(idx.normalize())}
             self._day_keys = sorted(self._slices)
+
+    def _ensure_fast_index(self) -> None:
+        if self._fast_ready:
+            return
+        self._col_map = {c: j for j, c in enumerate(self.wide.columns)}
+        self._c_np = self.wide.to_numpy(dtype=float)
+        if (
+            self.open_wide is not None
+            and self.high_wide is not None
+            and self.low_wide is not None
+        ):
+            ow = (self.open_wide if self.open_wide.index.equals(self.wide.index)
+                  and self.open_wide.columns.equals(self.wide.columns)
+                  else self.open_wide.reindex_like(self.wide))
+            hw = (self.high_wide if self.high_wide.index.equals(self.wide.index)
+                  and self.high_wide.columns.equals(self.wide.columns)
+                  else self.high_wide.reindex_like(self.wide))
+            lw = (self.low_wide if self.low_wide.index.equals(self.wide.index)
+                  and self.low_wide.columns.equals(self.wide.columns)
+                  else self.low_wide.reindex_like(self.wide))
+            self._o_np = ow.to_numpy(dtype=float)
+            self._h_np = hw.to_numpy(dtype=float)
+            self._l_np = lw.to_numpy(dtype=float)
+        day_strs = pd.DatetimeIndex(self.wide.index).strftime("%Y-%m-%d").tolist()
+        u_days: list[str] = []
+        end_rows: list[int] = []
+        for r_idx, ds in enumerate(day_strs):
+            if not u_days or u_days[-1] != ds:
+                u_days.append(ds)
+                end_rows.append(r_idx + 1)
+            else:
+                end_rows[-1] = r_idx + 1
+        self._unique_days = u_days
+        self._day_end_rows = end_rows
+        self._valid_rows = [
+            np.flatnonzero(np.isfinite(self._c_np[:, j]))
+            for j in range(self._c_np.shape[1])
+        ]
+        self._fast_ready = True
+
+    def _last_n_rows(self, code: str, end_day, n: int) -> tuple[int, np.ndarray] | None:
+        import bisect
+
+        self._ensure_fast_index()
+        if n <= 0:
+            return None
+        j = self._col_map.get(code)
+        if j is None:
+            return None
+        day_str = str(pd.Timestamp(end_day).date())
+        d_pos = bisect.bisect_right(self._unique_days, day_str) - 1
+        if d_pos < 0:
+            return None
+        end_r = self._day_end_rows[d_pos]
+        vrows = self._valid_rows[j]
+        k = int(np.searchsorted(vrows, end_r, side="left"))
+        if k < n:
+            return None
+        return j, vrows[k - n : k]
 
     def _day(self, day) -> pd.DataFrame | None:
         self._ensure_slices()
@@ -308,27 +454,47 @@ class MinuteBarProvider:
 
     def window_span(self, code: str, end_day, n: int) -> pd.Series:
         """截至 end_day 的最近 n 根 bar（跨日拼接，时间正序返回）。"""
-        import bisect
-
-        self._ensure_slices()
-        end_k = str(pd.Timestamp(end_day).date())
-        j = bisect.bisect_right(self._day_keys, end_k)
-        parts: list[pd.Series] = []
-        have = 0
-        for k in reversed(self._day_keys[:j]):
-            sub = self._slices[k]
-            if code not in sub.columns:
-                continue
-            col = sub[code].dropna()
-            if len(col):
-                parts.append(col)
-                have += len(col)
-                if have >= n:
-                    break
-        if not parts:
+        res = self._last_n_rows(code, end_day, n)
+        if res is None:
             return pd.Series(dtype=float)
-        s = pd.concat(parts[::-1]) if len(parts) > 1 else parts[0]
-        return s.iloc[-n:] if len(s) >= n else pd.Series(dtype=float)
+        j, rows_idx = res
+        return pd.Series(self._c_np[rows_idx, j], index=self.wide.index[rows_idx], name=code)
+
+    def toxic_pullback_span(self, code: str, end_day, n: int) -> tuple[str, float | None]:
+        """查询截至 end_day 最近 n 根有效收盘 K 线的尾盘诱多回落毒流项。
+
+        返回 (status, value)：
+        - ('no_close_bars', None)：有效收盘不足 n 根（如 2025-09-22 前）；
+        - ('missing_ohlc', None)：已有 n 根收盘，但未提供开高低宽表或四价含缺失/非法极值；
+        - ('ok', toxic_pullback)：四价完整合法，返回 [0, 1] 毒流项。
+        """
+        day_str = str(pd.Timestamp(end_day).date())
+        key = (day_str, code, n)
+        cached = self._tox_cache.get(key)
+        if cached is not None:
+            return cached
+        res = self._last_n_rows(code, end_day, n)
+        if res is None:
+            out: tuple[str, float | None] = ("no_close_bars", None)
+            self._tox_cache[key] = out
+            return out
+        if self._o_np is None or self._h_np is None or self._l_np is None:
+            out = ("missing_ohlc", None)
+            self._tox_cache[key] = out
+            return out
+        j, rows_idx = res
+        tox = minute_toxic_pullback(
+            self._o_np[rows_idx, j],
+            self._h_np[rows_idx, j],
+            self._l_np[rows_idx, j],
+            self._c_np[rows_idx, j],
+        )
+        out = ("missing_ohlc", None) if tox is None else ("ok", tox)
+        self._tox_cache[key] = out
+        return out
+
+
+MinuteOHLCProvider = MinuteBarProvider
 
 
 def minute_up_resonance(leader_bars: pd.Series, concept_bars: pd.DataFrame) -> pd.DataFrame:
@@ -425,14 +591,45 @@ class V3Backtester:
                                   if not bool(v)}
         self.sig = V3Signals(close_all, concepts, self.broad, allA_code, self.p)
 
-    def _final_ranking(self, i: int, date, st: dict) -> pd.DataFrame:
-        """日线榜 → （V4.1 启用时）分钟重排，含预注册降级策略。
+    def _apply_micro_rerank(self, rk: pd.DataFrame, date, st: dict) -> pd.DataFrame:
+        """V4.5 尾盘五分钟毒流折扣重排与定律七（L7）预注册降级计数。"""
+        p = self.p
+        if rk.empty or p.daily_top <= 0 or p.micro_toxic_alpha <= 0.0:
+            return rk
+        tox_vals: list[float] = []
+        any_missing_ohlc = False
+        has_ohlc_api = hasattr(self.mbp, "toxic_pullback_span")
+        for c in rk["concept"]:
+            if has_ohlc_api:
+                status, tox = self.mbp.toxic_pullback_span(c, date, p.minute_bars)
+            else:
+                has_c = not self.mbp.window_span(c, date, p.minute_bars).empty
+                status, tox = ("missing_ohlc", None) if has_c else ("no_close_bars", None)
+            if status == "no_close_bars":
+                return rk
+            if status == "missing_ohlc" or tox is None:
+                any_missing_ohlc = True
+            else:
+                tox_vals.append(tox)
+        if any_missing_ohlc:
+            st["minute_ohlc_fallback"] = st.get("minute_ohlc_fallback", 0) + 1
+            return rk
+        out = rk.copy()
+        scores = out["score"].to_numpy(dtype=float)
+        mult = np.maximum(0.0, 1.0 - p.micro_toxic_alpha * np.asarray(tox_vals, dtype=float))
+        out["score"] = scores * mult
+        return out.sort_values(["score", "concept"], ascending=[False, True]).reset_index(drop=True)
 
-        降级策略（docs/v4/report.md §数据残差 预注册）：
+    def _final_ranking(self, i: int, date, st: dict) -> pd.DataFrame:
+        """日线榜 → （V4.1 启用时）分钟重排 → （V4.5 启用时）尾盘毒流微结构重排，含预注册降级策略。
+
+        降级策略（docs/v4/report.md §数据残差 与 V4.5 规格预注册）：
         - 领先指数截至当日的 bar 窗（minute_bars 根，可跨日）不完整/缺失 →
-          回退日线 Top(daily_top) 原序；
-        - 个别概念 bar 窗不完整 → 该概念退出当日最终排名；
-        - 可评分概念 <2 → 回退日线原序。三类事件计数上报。
+          回退日线 Top(daily_top) 原序（计 minute_fallback_leader）；
+        - 个别概念 bar 窗不完整 → 该概念退出当日最终排名（计 minute_excluded）；
+        - 可评分概念 <2 → 回退日线原序（计 minute_fallback_sparse）；
+        - V4.5 启用时，候选有分钟收盘序列但缺有效开高低价 → 整日回退原分钟榜
+          （计 minute_ohlc_fallback）。
         """
         p = self.p
         daily = self.sig.ranking(i)
@@ -444,20 +641,20 @@ class V3Backtester:
         lb = self.mbp.window_span(leader, date, p.minute_bars)
         if lb.empty:
             st["minute_fallback_leader"] = st.get("minute_fallback_leader", 0) + 1
-            return top
+            return self._apply_micro_rerank(top, date, st)
         cols = [c for c in top["concept"]
                 if not self.mbp.window_span(c, date, p.minute_bars).empty]
         st["minute_excluded"] = st.get("minute_excluded", 0) + (len(top) - len(cols))
         if len(cols) < 2:
             st["minute_fallback_sparse"] = st.get("minute_fallback_sparse", 0) + 1
-            return top
+            return self._apply_micro_rerank(top, date, st)
         cbars = pd.DataFrame({c: self.mbp.window_span(c, date, p.minute_bars)
                               for c in cols})
         out = minute_up_resonance(lb, cbars)
         if out.empty or len(out) < 1:
             st["minute_fallback_sparse"] = st.get("minute_fallback_sparse", 0) + 1
-            return top
-        return out
+            return self._apply_micro_rerank(top, date, st)
+        return self._apply_micro_rerank(out, date, st)
 
     def run(self, start, end=None) -> dict:
         p = self.p

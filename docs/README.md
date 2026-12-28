@@ -9,17 +9,17 @@
 
 ## 当前入口
 
-- [当前详细方案](spec/current-plan.md)：生产三锚、生产并行双锚、候选边界与完整持仓规则。
+- [当前详细方案](spec/current-plan.md)：V4.5 生产三锚、并行双锚与尾盘毒流重排规则。
+- [V4.5 冻结规格](spec/v45-micro-rerank-plan.md)：尾盘毒流折扣公式、迁移重算表与归档记录。
 - [当前流程图](diagrams/current-plan-20261003/current-workflow.html)：已按源码核对的每日运行、数据降级与研究停止流程。
-- [交互式原理与名词学习手册](diagrams/resonance-learning-guide.html)：单文件自包含交互沙盘，含五分钟微结构曲线、动态半衰期衰减、滞回风控推演与权威术语词典。
+- [交互学习手册](diagrams/resonance-learning-guide.html)：单文件离线沙盘，含 V4.5 毒流曲线、尾盘辨析与词典。
 
 ## spec/ 冻结规格（产物层——两过程的唯一接口）
 
+- [v45-micro-rerank-plan.md](spec/v45-micro-rerank-plan.md)：V4.5 尾盘五分钟毒流重排现行生产规格。含公式、重算表与归档说明。
+- [v44-open-exec-plan.md](spec/v44-open-exec-plan.md)：V4.4 次日开盘成交历史规格。含开盘重算与评价起点重置记录。
 - [v43-best-plan.md](spec/v43-best-plan.md) — V4.3 三锚动选历史收盘口径：
   冻结参数（§三）、组件来源表、领先分布与 2022-24 时间外推警示。
-- [v44-open-exec-plan.md](spec/v44-open-exec-plan.md) — V4.4 成交时点
-  切换 T+1 开盘（2026-09-29 已实施）：语义定义、引擎
-  改动记录、锚点重算与四轨评价重启。
 - [production-parallel-plan.md](spec/production-parallel-plan.md) — D3 三锚动选
   与 D2 双锚动选的生产并行身份、冻结参数与人工裁决边界。
 
@@ -97,7 +97,7 @@
 
 ## diagrams/ 图示
 
-- [resonance-learning-guide.html](diagrams/resonance-learning-guide.html)：2026-12-28 归档的单文件自包含原理、实证沙盘与领域名词学习手册（无外网依赖）。
+- [resonance-learning-guide.html](diagrams/resonance-learning-guide.html)：V4.5 单文件离线原理沙盘与术语词典。
 - 当前流程以本页新图为准；以下五张为历史架构记录，含旧执行口径，不能替代当前方案。
 - 五张历史交互式 HTML：系统架构 / OOS 每日运行流程 / 信号生命周期时序 /
   数据流 / 持仓状态机（`src/` 为 JSON 规格，archify 生成，站点图库同步展示）。

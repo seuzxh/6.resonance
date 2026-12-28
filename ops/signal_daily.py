@@ -5,19 +5,25 @@
 2026-09-22 重置为 2026-09-29（空仓起步），预注册判据（≥60 信号日）从新
 起点重新计数；旧收盘口径纸面产物归档于 outputs/oos_archive_close/。
 
+**V4.5 升级（2026-12-28 用户裁决）**：启用尾盘五分钟微结构毒流折扣重排
+（`micro_toxic_alpha=0.20`，spec/v45-micro-rerank-plan.md）；原 V4.4 纸面
+产物完整备份归档于 outputs/oos_archive_v44/，当前账单自 2026-09-29 按 V4.5
+冻结参数与本地五分钟开高低收缓存重放对齐。
+
 用法（每日收盘后）：
     conda run -n resonance python ops/signal_daily.py            # 全部正式与生产并行轨
     conda run -n resonance python ops/signal_daily.py --date 2026-09-23
     conda run -n resonance python ops/signal_daily.py --track A9   # 单轨
+    conda run -n resonance python ops/signal_daily.py --date 2026-12-25 --offline --no-publish
 
 流程（每轨）：
-1. 增量日线：缓存全部 codes 补至 --date（iFinD history_data，10/批）；
+1. 增量日线：缓存全部 codes 补至 --date（iFinD history_data，10/批；--offline 时跳过）；
 2. 自愈分钟：OOS 窗内每日 Top5+领先的尾盘 24bar 需求检查，缺失即补采
-   （下午盘省配额口径；微盘股无 HF 覆盖跳过）；
-3. 无状态重放：V3Backtester 自 OOS 起点（2026-09-22，空仓起步）重放至
+   （下午盘省配额口径；微盘股无 HF 覆盖跳过；--offline 时跳过）；
+3. 无状态重放：V3Backtester 自 OOS 起点（2026-09-29，空仓起步）重放至
    --date，冻结参数（设计文档 §二）；
 4. 落盘：outputs/oos/trades_{track}.csv（逐日动作与指令）、nav_{track}.csv、
-   控制台输出当日指令（T 信号 → T+1 开盘执行，V4.4 口径）。
+   控制台输出当日指令（T 信号 → T+1 开盘执行，V4.5 口径）。
 
 幂等：重跑同一天结果逐位一致（无状态重放）；分钟补齐有 nocover 名单防重试。
 """
@@ -54,9 +60,11 @@ TRACKS = {"D3": list(config.V43_ANCHOR_POOL),
 # 预注册冻结轨不改池名单，其领先日按预注册降级回退日线排序。
 NO_HF_COVER = {"700050.TI", "932000.CSI"}
 # 冻结参数（oos-validation-design §二；改任何一项实验作废）。
-# 2026-09-29 随 V4.4 选项 B 重冻结：成交时点收盘→开盘（评价期同步重启）
+# 2026-09-29 随 V4.4 选项 B 重冻结：成交时点收盘→开盘（评价期同步重启）；
+# 2026-12-28 随 V4.5 重冻结：启用尾盘五分钟毒流折扣重排 micro_toxic_alpha=0.20
+# （旧 V4.4 账单归档于 outputs/oos_archive_v44/）。
 FROZEN = V3Params(topk=3, daily_top=5, hl_source="leader", cost_bp=10.0,
-                  exec_price="open")
+                  exec_price="open", micro_toxic_alpha=0.20)
 
 
 # ---------------------------------------------------------------- 数据 -- 
@@ -168,13 +176,20 @@ def topup_minute_for_window(close_all, concepts, pool, end_date) -> int:
 def load_wide():
     bars = pd.read_parquet(config.CACHE_DIR / "daily_bars.parquet")
     catalog = pd.read_csv(config.DATA_DIR / "concept_catalog.csv")
-    concepts = [c for c in catalog["code"] if c in set(bars["symbol"])]
+    sym_set = set(bars["symbol"].unique())
+    concepts = [c for c in catalog["code"] if c in sym_set]
     close_all = bars.pivot(index="date", columns="symbol", values="close").sort_index()
     close_all.index = pd.to_datetime(close_all.index)
     # V4.4：开盘价宽表（引擎开盘成交用；与 close_all 同构）
     open_all = bars.pivot(index="date", columns="symbol", values="open").sort_index()
     open_all.index = pd.to_datetime(open_all.index)
     return close_all, open_all, concepts
+
+
+def load_minute_provider() -> MinuteBarProvider:
+    """加载本地五分钟缓存并构造含开高低收宽表的 MinuteBarProvider。"""
+    m5 = pd.read_parquet(config.CACHE_DIR / "minute5_bars.parquet")
+    return MinuteBarProvider.from_long(m5)
 
 
 def _serial_pending(pending: dict | None) -> dict | None:
@@ -217,7 +232,8 @@ def build_track_snapshot(bt: V3Backtester, out: dict, names: dict[str, str]) -> 
                              and bt.broad[bt.sig.leader_idx[i]] == code),
         })
 
-    holding = out["holdings"]["holding"].iloc[-1]
+    raw_holding = out["holdings"]["holding"].iloc[-1]
+    holding = str(raw_holding) if pd.notna(raw_holding) and raw_holding else None
     pending = _serial_pending(out.get("pending"))
     return {
         "signal_date": str(date.date()),
@@ -234,19 +250,26 @@ def build_track_snapshot(bt: V3Backtester, out: dict, names: dict[str, str]) -> 
         "stats": {k: int(out["stats"].get(k, 0)) for k in (
             "entries", "switches", "exits", "stop_count", "flat_days",
             "minute_layer_days", "minute_fallback_leader",
-            "minute_excluded", "minute_fallback_sparse")},
+            "minute_excluded", "minute_fallback_sparse",
+            "minute_ohlc_fallback")},
     }
 
 
-def replay_track(track: str, pool: list[str], end_date: str) -> dict:
-    close_all, open_all, concepts = load_wide()
-    m5 = pd.read_parquet(config.CACHE_DIR / "minute5_bars.parquet")
-    m5["datetime"] = pd.to_datetime(m5["datetime"])
-    prov = MinuteBarProvider(m5.pivot(index="datetime", columns="symbol", values="close").sort_index())
-    topup_minute_for_window(close_all, concepts, pool, end_date)  # 自愈后重载
-    m5 = pd.read_parquet(config.CACHE_DIR / "minute5_bars.parquet")
-    m5["datetime"] = pd.to_datetime(m5["datetime"])
-    prov = MinuteBarProvider(m5.pivot(index="datetime", columns="symbol", values="close").sort_index())
+def replay_track(
+    track: str,
+    pool: list[str],
+    end_date: str,
+    *,
+    offline: bool = False,
+    market_cache: tuple | None = None,
+) -> dict:
+    if market_cache is not None:
+        close_all, open_all, concepts, prov = market_cache
+    else:
+        close_all, open_all, concepts = load_wide()
+        if not offline:
+            topup_minute_for_window(close_all, concepts, pool, end_date)
+        prov = load_minute_provider()
 
     bt = V3Backtester(close_all, concepts, broad_codes=pool, params=FROZEN,
                       minute_bars_provider=prov, open_all=open_all)
@@ -273,6 +296,8 @@ def main() -> int:
     ap.add_argument("--track", choices=list(TRACKS), default=None)
     ap.add_argument("--oos-start", default=None,
                     help="OOS 起点覆盖（仅限机制测试/起点顺延；正式实验用默认 2026-09-29 = V4.4 重启起点）")
+    ap.add_argument("--offline", action="store_true",
+                    help="只读本地缓存离线重放，不发起任何日线或分钟外网补采")
     ap.add_argument("--no-publish", action="store_true",
                     help="只写账户与快照，不发布站点（补跑和诊断用）")
     args = ap.parse_args()
@@ -284,26 +309,36 @@ def main() -> int:
     # 盘中硬闸（2026-09-23 事故教训：11:29 运行使 iFinD 当日"收盘"返回昨收/
     # NaN，整行假数据入库且旧去重逻辑不可覆盖）
     now = pd.Timestamp.now()
-    if str(now.date()) == args.date and now.hour * 60 + now.minute < 15 * 60 + 5:
+    if not args.offline and str(now.date()) == args.date and now.hour * 60 + now.minute < 15 * 60 + 5:
         print("拒绝盘中运行：当日未收盘，iFinD 会以昨收/NaN 污染日线缓存。"
               "请在 15:05 后运行，或 --date 指定已收盘日期。")
         return 2
 
-    update_daily(args.date)
+    market_cache = None
+    if not args.offline:
+        update_daily(args.date)
+    else:
+        close_all, open_all, concepts = load_wide()
+        prov = load_minute_provider()
+        market_cache = (close_all, open_all, concepts, prov)
+
     snapshots: dict[str, dict] = {}
     for track, pool in TRACKS.items():
         if args.track and track != args.track:
             continue
-        out = replay_track(track, pool, args.date)
+        out = replay_track(track, pool, args.date, offline=args.offline,
+                           market_cache=market_cache)
         snapshots[track] = out["snapshot"]
         trades = out["trades"]
         nav = out["nav_curve"]
         st = perf_stats(nav)
-        print(f"\n===== 轨 {track}（{len(nav)} 交易日，OOS {nav.index[0].date()}~{nav.index[-1].date()}）=====")
+        print(f"\n===== 轨 {track}（{len(nav)} 信号日，OOS {nav.index[0].date()}~{nav.index[-1].date()}）=====")
         print(f"纸面净值（10bp）: {st['total_return']:+.2%} | 回撤 {st['max_drawdown']:.2%} | 夏普 {st['sharpe']:.2f}")
         print(f"换仓 {out['stats']['position_changes']} | 止损 {out['stats']['stop_count']} | "
               f"分钟层日 {out['stats'].get('minute_layer_days', 0)} "
-              f"(回退L {out['stats'].get('minute_fallback_leader', 0)} / 剔除 {out['stats'].get('minute_excluded', 0)})")
+              f"(回退L {out['stats'].get('minute_fallback_leader', 0)} / "
+              f"剔除 {out['stats'].get('minute_excluded', 0)} / "
+              f"OHLC回退 {out['stats'].get('minute_ohlc_fallback', 0)})")
         if len(trades):
             last = trades.iloc[-1]
             holding = out["holdings"]["holding"].iloc[-1]
