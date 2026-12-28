@@ -35,6 +35,7 @@
 
 ## research/ 寻优研究（历史过程——写侧）
 
+- [multiscale-union-rerank.md](research/multiscale-union-rerank.md)：2026-12-28 多锚多周期并集预选实验。主窗收益领先但回撤超限且呈孤峰，判不采纳。
 - [t0-micro-regime-gate.md](research/t0-micro-regime-gate.md) — 2026-12-28 融合日内回转微结构与大势情绪门控实验：五分钟微结构质量乘子重排在样本内与 2026 四季度样本外同向改善（列为头号升级候选），慢轨连续敞口保留影子风险预警定位，离散换仓门控与四象限硬置后判为有害并登记负结论。
 - [regime-detection-closeout.md](research/regime-detection-closeout.md) — 2026-10-12 市场状态识别（纯宽基 5 日波动率隐马尔可夫模型与变化点检测）收口：四项结构判据失败且极高波态实为反弹窗，方向停止（预注册设计见 [regime-detection-plan.md](research/regime-detection-plan.md)）。
 - [amount-gate.md](research/amount-gate.md) — 2026-10-10 锚成交额分位开仓闸门验证：两族三方案在主窗全部有害，量能维度对开仓闸门关闭。
